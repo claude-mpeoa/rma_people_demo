@@ -1,0 +1,1540 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RMA People Operations Integration Hub Prototype</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <script>
+    // Premium theme variables mirroring Rand Mutual Assurance branding guidelines
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            navy: {
+              DEFAULT: '#1E2D40',
+              light: '#2C3E55',
+              dark: '#111A24',
+              accent: '#3B4D66'
+            },
+            gold: {
+              DEFAULT: '#B8902A',
+              light: '#F5EDD6',
+              mid: '#E8D49A',
+              dark: '#8E6F1F'
+            },
+            customBg: '#F4F3EF',
+            customBorder: '#DDD9CF'
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Premium scrollbar styling */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #B8902A;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body class="bg-[#F4F3EF] text-slate-800 font-sans min-h-screen flex flex-col md:flex-row">
+
+  <!-- SIDEBAR NAVIGATION PANEL -->
+  <aside class="w-full md:w-[280px] bg-navy text-white flex-shrink-0 flex flex-col justify-between border-r border-navy-light shadow-2xl z-40">
+    <div>
+      <!-- Header / Profile Section -->
+      <div class="p-6 border-b border-white/10 bg-navy-dark/40">
+        <div class="text-xs font-semibold text-gold tracking-widest uppercase mb-1">RMA Integration Hub</div>
+        <h1 class="text-lg font-bold tracking-tight text-white">Interactive Blueprint</h1>
+        <div class="text-[11px] text-slate-400 mt-1 leading-tight flex items-center gap-1.5">
+          <i class="fa-solid fa-circle-check text-emerald-400"></i>
+          <span>Prepared for Panel Review</span>
+        </div>
+      </div>
+
+      <!-- Navigation tabs -->
+      <nav class="p-4 space-y-1.5">
+        <button onclick="switchTab('dashboard')" id="btn-dashboard" class="tab-btn w-full flex items-center justify-between px-3.5 py-2.5 text-sm font-medium rounded-lg transition-all bg-white/10 text-white border-l-4 border-gold">
+          <div class="flex items-center gap-2.5">
+            <i class="fa-solid fa-chart-line text-gold"></i>
+            <span>Executive Dashboard</span>
+          </div>
+          <i class="fa-solid fa-chevron-right text-xs opacity-60"></i>
+        </button>
+
+        <button onclick="switchTab('ci-pipeline')" id="btn-ci-pipeline" class="tab-btn w-full flex items-center justify-between px-3.5 py-2.5 text-sm font-medium rounded-lg transition-all text-slate-300 hover:text-white hover:bg-white/5 border-l-4 border-transparent">
+          <div class="flex items-center gap-2.5">
+            <i class="fa-solid fa-rotate text-slate-400 group-hover:text-white"></i>
+            <span>Continuous Improvement</span>
+          </div>
+          <span class="bg-gold/20 text-gold text-[10px] px-1.5 py-0.5 rounded font-mono font-bold">DMAIC</span>
+        </button>
+
+        <button onclick="switchTab('raci')" id="btn-raci" class="tab-btn w-full flex items-center justify-between px-3.5 py-2.5 text-sm font-medium rounded-lg transition-all text-slate-300 hover:text-white hover:bg-white/5 border-l-4 border-transparent">
+          <div class="flex items-center gap-2.5">
+            <i class="fa-solid fa-users-rectangle text-slate-400"></i>
+            <span>RACI & Process Map</span>
+          </div>
+          <i class="fa-solid fa-chevron-right text-xs opacity-60"></i>
+        </button>
+
+        <button onclick="switchTab('ai-compliance')" id="btn-ai-compliance" class="tab-btn w-full flex items-center justify-between px-3.5 py-2.5 text-sm font-medium rounded-lg transition-all text-slate-300 hover:text-white hover:bg-white/5 border-l-4 border-transparent">
+          <div class="flex items-center gap-2.5">
+            <i class="fa-solid fa-shield-halved text-slate-400"></i>
+            <span>AI Anomaly & Risk Log</span>
+          </div>
+          <span class="bg-emerald-500/20 text-emerald-400 text-[9px] px-1.5 py-0.5 rounded font-bold uppercase tracking-wide">Live</span>
+        </button>
+
+        <div class="pt-3 mt-3 border-t border-white/10 text-[10px] uppercase tracking-widest font-bold text-slate-500 px-3.5">People Hub Views</div>
+
+        <button onclick="switchTab('workforce')" id="btn-workforce" class="tab-btn w-full flex items-center justify-between px-3.5 py-2.5 text-sm font-medium rounded-lg transition-all text-slate-300 hover:text-white hover:bg-white/5 border-l-4 border-transparent">
+          <div class="flex items-center gap-2.5">
+            <i class="fa-solid fa-people-group text-slate-400"></i>
+            <span>Workforce Pulse</span>
+          </div>
+          <span class="bg-white/10 text-slate-300 text-[9px] px-1.5 py-0.5 rounded font-bold uppercase">New</span>
+        </button>
+
+        <button onclick="switchTab('talent')" id="btn-talent" class="tab-btn w-full flex items-center justify-between px-3.5 py-2.5 text-sm font-medium rounded-lg transition-all text-slate-300 hover:text-white hover:bg-white/5 border-l-4 border-transparent">
+          <div class="flex items-center gap-2.5">
+            <i class="fa-solid fa-user-check text-slate-400"></i>
+            <span>Talent Acquisition</span>
+          </div>
+          <i class="fa-solid fa-chevron-right text-xs opacity-60"></i>
+        </button>
+
+        <button onclick="switchTab('experience')" id="btn-experience" class="tab-btn w-full flex items-center justify-between px-3.5 py-2.5 text-sm font-medium rounded-lg transition-all text-slate-300 hover:text-white hover:bg-white/5 border-l-4 border-transparent">
+          <div class="flex items-center gap-2.5">
+            <i class="fa-solid fa-heart-pulse text-slate-400"></i>
+            <span>Employee Experience</span>
+          </div>
+          <i class="fa-solid fa-chevron-right text-xs opacity-60"></i>
+        </button>
+
+        <button onclick="switchTab('learning')" id="btn-learning" class="tab-btn w-full flex items-center justify-between px-3.5 py-2.5 text-sm font-medium rounded-lg transition-all text-slate-300 hover:text-white hover:bg-white/5 border-l-4 border-transparent">
+          <div class="flex items-center gap-2.5">
+            <i class="fa-solid fa-graduation-cap text-slate-400"></i>
+            <span>Learning & Skills</span>
+          </div>
+          <i class="fa-solid fa-chevron-right text-xs opacity-60"></i>
+        </button>
+
+        <button onclick="switchTab('payroll')" id="btn-payroll" class="tab-btn w-full flex items-center justify-between px-3.5 py-2.5 text-sm font-medium rounded-lg transition-all text-slate-300 hover:text-white hover:bg-white/5 border-l-4 border-transparent">
+          <div class="flex items-center gap-2.5">
+            <i class="fa-solid fa-file-invoice-dollar text-slate-400"></i>
+            <span>Payroll & Benefits</span>
+          </div>
+          <i class="fa-solid fa-chevron-right text-xs opacity-60"></i>
+        </button>
+
+        <button onclick="switchTab('strategy')" id="btn-strategy" class="tab-btn w-full flex items-center justify-between px-3.5 py-2.5 text-sm font-medium rounded-lg transition-all text-slate-300 hover:text-white hover:bg-white/5 border-l-4 border-transparent">
+          <div class="flex items-center gap-2.5">
+            <i class="fa-solid fa-compass-drafting text-slate-400"></i>
+            <span>30-90 Day Strategy</span>
+          </div>
+          <span class="bg-emerald-500/20 text-emerald-400 text-[9px] px-1.5 py-0.5 rounded font-bold uppercase">Roadmap</span>
+        </button>
+
+        <button onclick="switchTab('definitions')" id="btn-definitions" class="tab-btn w-full flex items-center justify-between px-3.5 py-2.5 text-sm font-medium rounded-lg transition-all text-slate-300 hover:text-white hover:bg-white/5 border-l-4 border-transparent">
+          <div class="flex items-center gap-2.5">
+            <i class="fa-solid fa-book-open text-slate-400"></i>
+            <span>Metrics & Definitions</span>
+          </div>
+          <span class="bg-gold/20 text-gold text-[9px] px-1.5 py-0.5 rounded font-bold uppercase">Guide</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Sidebar footer / Quick Presentation Frame -->
+    <div class="p-4 border-t border-white/10 bg-navy-dark/25 space-y-3">
+      <div class="p-3 bg-white/5 rounded-lg border border-white/10 space-y-1.5">
+        <div class="text-[10px] uppercase font-bold tracking-widest text-gold">Presentation Note</div>
+        <p class="text-[11px] text-slate-300 leading-normal">
+          I plan, build and implement systems that serve as the single source of truth, automating governance checks so your team has time for strategy. I bring colleagues and users with me on the journey for building and training purposes to allow for shared knowledge, adoption, self service and backup support when I'm not available.
+        </p>
+      </div>
+      <div class="text-[10px] text-slate-500 text-center">
+        Prototype Framework v1.4 <br> Powered by The Weekend Coder
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN HUB CONTAINER -->
+  <main class="flex-1 flex flex-col min-w-0">
+
+    <!-- TOP NAV HEADER -->
+    <header class="bg-white border-b border-customBorder px-6 py-4 flex flex-wrap justify-between items-center gap-4 shadow-sm">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 bg-navy rounded-lg flex items-center justify-center text-gold text-lg font-bold">
+          R
+        </div>
+        <div>
+          <h2 class="text-sm font-bold text-navy leading-tight">Rand Mutual Assurance (RMA)</h2>
+          <p class="text-[11px] text-slate-500">People Division Integration Blueprint (Prototype)</p>
+        </div>
+      </div>
+      
+      <!-- Panel Quick Reference Selector -->
+      <div class="flex items-center gap-2">
+        <span class="text-xs font-semibold text-slate-500 hidden sm:inline">Addressing Panel:</span>
+        <div class="bg-[#F4F3EF] border border-customBorder rounded-full px-3 py-1 flex items-center gap-2">
+          <span class="w-2 h-2 bg-emerald-500 rounded-full animate-ping"></span>
+          <span id="active-panel" class="text-xs font-bold text-navy-light">Thale & Analytics Panel</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- TAB 1: EXECUTIVE DASHBOARD -->
+    <section id="tab-dashboard" class="tab-content p-6 md:p-8 space-y-6">
+      
+      <!-- Tab Header Context -->
+      <div class="flex flex-wrap justify-between items-start gap-4">
+        <div>
+          <h3 class="text-xl font-bold text-navy">Executive People Dashboard</h3>
+          <p class="text-xs text-slate-500">Demonstrates automated end-to-end telemetry across cycle times, recruitment, and headcount health.</p>
+        </div>
+        <!-- Mock Filter Widgets -->
+        <div class="flex items-center gap-2 text-xs">
+          <label class="font-bold text-slate-500">Business Unit:</label>
+          <select id="bu-filter" onchange="updateDashboardMetrics()" class="bg-white border border-customBorder rounded-lg px-2.5 py-1.5 focus:ring-1 focus:ring-gold focus:outline-none">
+            <option value="all">All Divisions</option>
+            <option value="mining">Mining Operations</option>
+            <option value="rml">RML Life Operations</option>
+            <option value="corp">Corporate Shared Services</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Quick Metrics Grid -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        
+        <!-- Metric 1: Time-To-Fill -->
+        <div class="bg-white p-5 rounded-xl border border-customBorder shadow-sm space-y-2">
+          <div class="flex justify-between items-start">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Time-To-Fill</span>
+            <span class="text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded flex items-center gap-1">
+              <i class="fa-solid fa-arrow-down-long"></i> 4.2d
+            </span>
+          </div>
+          <div class="flex items-baseline gap-2">
+            <span id="metric-ttf" class="text-2xl font-black text-navy">32 Days</span>
+            <span class="text-xs text-slate-400">Avg.</span>
+          </div>
+          <p class="text-[11px] text-slate-500 leading-tight">Requisition approval to offer acceptance stage.</p>
+        </div>
+
+        <!-- Metric 2: Absenteeism Rate -->
+        <div class="bg-white p-5 rounded-xl border border-customBorder shadow-sm space-y-2">
+          <div class="flex justify-between items-start">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Absenteeism Rate</span>
+            <span class="text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded flex items-center gap-1">
+              <i class="fa-solid fa-arrow-down-long"></i> 0.3%
+            </span>
+          </div>
+          <div class="flex items-baseline gap-2">
+            <span id="metric-absent" class="text-2xl font-black text-navy">2.4%</span>
+            <span class="text-xs text-slate-400">YTD</span>
+          </div>
+          <p class="text-[11px] text-slate-500 leading-tight">Direct correlation metric tracking staff well-being.</p>
+        </div>
+
+        <!-- Metric 3: Onboarding TAT -->
+        <div class="bg-white p-5 rounded-xl border border-customBorder shadow-sm space-y-2">
+          <div class="flex justify-between items-start">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Onboarding TAT</span>
+            <span class="text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded flex items-center gap-1">
+              <i class="fa-solid fa-circle-check"></i> Target Met
+            </span>
+          </div>
+          <div class="flex items-baseline gap-2">
+            <span id="metric-onboard" class="text-2xl font-black text-navy">1.8 Days</span>
+            <span class="text-xs text-slate-400">Avg.</span>
+          </div>
+          <p class="text-[11px] text-slate-500 leading-tight">Access setup and compliance verification cycle time.</p>
+        </div>
+
+        <!-- Metric 4: Voluntary Turnover -->
+        <div class="bg-white p-5 rounded-xl border border-customBorder shadow-sm space-y-2">
+          <div class="flex justify-between items-start">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Voluntary Turnover</span>
+            <span class="text-xs font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded flex items-center gap-1">
+              <i class="fa-solid fa-arrow-up-long"></i> 0.1%
+            </span>
+          </div>
+          <div class="flex items-baseline gap-2">
+            <span id="metric-turnover" class="text-2xl font-black text-navy">4.8%</span>
+            <span class="text-xs text-slate-400">Rolling 12M</span>
+          </div>
+          <p class="text-[11px] text-slate-500 leading-tight">Leading indicator of talent flight risks.</p>
+        </div>
+
+      </div>
+
+      <!-- Core Operational Chart Simulation Section -->
+      <div class="grid lg:grid-cols-3 gap-6">
+        
+        <!-- Live Bar Chart Simulation (Inline SVG for clean rendering) -->
+        <div class="bg-white p-6 rounded-xl border border-customBorder shadow-sm lg:col-span-2 space-y-4">
+          <div class="flex justify-between items-center">
+            <h4 class="font-bold text-navy text-sm">Onboarding & Transformation Cycle Times (Last 5 Months)</h4>
+            <span class="text-[11px] text-slate-400 font-mono">Unit: Days</span>
+          </div>
+          
+          <!-- Simulated Bar Chart using HTML and Tailwind -->
+          <div class="h-48 flex items-end justify-between gap-4 pt-4 border-b border-slate-200">
+            <!-- Col 1 -->
+            <div class="flex-1 flex flex-col items-center gap-2 h-full justify-end">
+              <div class="w-full bg-navy/20 hover:bg-navy rounded-t-lg transition-all" style="height: 75%;">
+                <div class="text-center text-[10px] text-navy font-bold -mt-5">3.8</div>
+              </div>
+              <span class="text-[11px] text-slate-400 font-mono">Feb</span>
+            </div>
+            <!-- Col 2 -->
+            <div class="flex-1 flex flex-col items-center gap-2 h-full justify-end">
+              <div class="w-full bg-navy/20 hover:bg-navy rounded-t-lg transition-all" style="height: 60%;">
+                <div class="text-center text-[10px] text-navy font-bold -mt-5">3.0</div>
+              </div>
+              <span class="text-[11px] text-slate-400 font-mono">Mar</span>
+            </div>
+            <!-- Col 3 -->
+            <div class="flex-1 flex flex-col items-center gap-2 h-full justify-end">
+              <div class="w-full bg-navy/20 hover:bg-navy rounded-t-lg transition-all" style="height: 48%;">
+                <div class="text-center text-[10px] text-navy font-bold -mt-5">2.4</div>
+              </div>
+              <span class="text-[11px] text-slate-400 font-mono">Apr</span>
+            </div>
+            <!-- Col 4 -->
+            <div class="flex-1 flex flex-col items-center gap-2 h-full justify-end">
+              <div class="w-full bg-navy/20 hover:bg-navy rounded-t-lg transition-all" style="height: 38%;">
+                <div class="text-center text-[10px] text-navy font-bold -mt-5">1.9</div>
+              </div>
+              <span class="text-[11px] text-slate-400 font-mono">May</span>
+            </div>
+            <!-- Col 5 -->
+            <div class="flex-1 flex flex-col items-center gap-2 h-full justify-end">
+              <div class="w-full bg-gold hover:bg-gold-dark rounded-t-lg transition-all" style="height: 28%;">
+                <div class="text-center text-[10px] text-gold-dark font-black -mt-5">1.4</div>
+              </div>
+              <span class="text-[11px] text-slate-500 font-bold font-mono">Jun (Target)</span>
+            </div>
+          </div>
+          
+          <div class="flex justify-between items-center text-xs text-slate-500">
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 bg-navy/20 rounded-full"></span> Legacy Model Baseline</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 bg-gold rounded-full"></span> Optimised Target (Claude)</span>
+          </div>
+        </div>
+
+        <!-- Metric Commentary Card -->
+        <div class="bg-white p-6 rounded-xl border border-customBorder shadow-sm flex flex-col justify-between">
+          <div class="space-y-3">
+            <h4 class="font-bold text-navy text-sm">Dashboard Value</h4>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              This prototype represents how I transition data platforms from mere static tables into actionable operational triggers. By standardising metrics across our core systems (Payroll, HRIS, LMS), we reduce tracking variation to a minimum.
+            </p>
+          </div>
+          
+          <!-- Quick presentation tip box -->
+          <div class="bg-gold-light/40 border-l-4 border-gold p-3.5 rounded-r-lg">
+            <div class="text-[10px] uppercase font-bold text-gold-dark flex items-center gap-1.5">
+              <i class="fa-solid fa-lightbulb"></i>
+              <span>Note for Ginny Thale</span>
+            </div>
+            <p class="text-[11px] text-slate-700 leading-normal mt-1">
+              I would configure these views to pull directly from Snowflake using automated DBT or Python pipelines, cutting manual prep down to zero.
+            </p>
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- TAB 2: CONTINUOUS IMPROVEMENT (CI) PIPELINE -->
+    <section id="tab-ci-pipeline" class="tab-content p-6 md:p-8 space-y-6 hidden">
+      
+      <div class="flex flex-wrap justify-between items-start gap-4">
+        <div>
+          <h3 class="text-xl font-bold text-navy">Continuous Improvement (CI) Pipeline</h3>
+          <p class="text-xs text-slate-500">Live tracker modeling Lean Six Sigma workflows, measuring before/after cycle times and cost impacts.</p>
+        </div>
+        
+        <!-- Button to trigger interactive simulation of adding a Kaizen project -->
+        <button onclick="openAddProjectModal()" class="bg-gold hover:bg-gold-dark text-white font-bold text-xs px-3.5 py-2 rounded-lg shadow-sm transition-all flex items-center gap-2">
+          <i class="fa-solid fa-plus"></i> Log New Kaizen Project
+        </button>
+      </div>
+
+      <!-- Live Pipeline Board (Kaizen / DMAIC stages) -->
+      <div class="grid md:grid-cols-3 gap-6" id="projects-container">
+        
+        <!-- Project Card 1 -->
+        <div class="bg-white rounded-xl border border-customBorder shadow-sm overflow-hidden flex flex-col justify-between">
+          <div>
+            <div class="p-4 border-b border-customBorder bg-slate-50 flex justify-between items-center">
+              <span class="text-[10px] font-bold uppercase tracking-wider bg-purple-100 text-purple-800 border border-purple-200 px-2 py-0.5 rounded-full">Stage: Measure / Analyze</span>
+              <span class="text-xs font-mono font-bold text-slate-400">Project #K-01</span>
+            </div>
+            <div class="p-5 space-y-3">
+              <h4 class="font-bold text-navy text-sm leading-snug">Automate HR Leave Registry Reconciliations</h4>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                Reconciliation of monthly leave balances was manually run in Excel across three legacy sub-systems, causing payroll delays.
+              </p>
+              
+              <!-- Impact telemetry values -->
+              <div class="grid grid-cols-2 gap-2 pt-2 text-xs">
+                <div class="bg-red-50 p-2 rounded border border-red-100">
+                  <span class="text-[10px] text-red-700 block uppercase font-bold">Baseline TAT</span>
+                  <span class="font-bold text-slate-800">4.5 Days</span>
+                </div>
+                <div class="bg-emerald-50 p-2 rounded border border-emerald-100">
+                  <span class="text-[10px] text-emerald-700 block uppercase font-bold">Projected TAT</span>
+                  <span class="font-bold text-emerald-800">2 Hours</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="p-4 bg-slate-50 border-t border-customBorder flex items-center justify-between text-xs">
+            <span class="text-slate-500">Impact: <strong>R120K pa Saved</strong></span>
+            <span class="text-slate-400 italic">Progress: 60%</span>
+          </div>
+        </div>
+
+        <!-- Project Card 2 -->
+        <div class="bg-white rounded-xl border border-customBorder shadow-sm overflow-hidden flex flex-col justify-between">
+          <div>
+            <div class="p-4 border-b border-customBorder bg-slate-50 flex justify-between items-center">
+              <span class="text-[10px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded-full">Stage: Controlled</span>
+              <span class="text-xs font-mono font-bold text-slate-400">Project #K-02</span>
+            </div>
+            <div class="p-5 space-y-3">
+              <h4 class="font-bold text-navy text-sm leading-snug">RML Recruitment Funnel Process Map</h4>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                Applied SIPOC analysis to resolve onboarding delays in the new Life assurance team, reducing contract generation roadblocks.
+              </p>
+              
+              <div class="grid grid-cols-2 gap-2 pt-2 text-xs">
+                <div class="bg-red-50 p-2 rounded border border-red-100">
+                  <span class="text-[10px] text-red-700 block uppercase font-bold">Baseline TAT</span>
+                  <span class="font-bold text-slate-800">14 Days</span>
+                </div>
+                <div class="bg-emerald-50 p-2 rounded border border-emerald-100">
+                  <span class="text-[10px] text-emerald-700 block uppercase font-bold">Actual TAT</span>
+                  <span class="font-bold text-emerald-800">3.8 Days</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="p-4 bg-slate-50 border-t border-customBorder flex items-center justify-between text-xs">
+            <span class="text-slate-500">Impact: <strong>TAT Reduced 72%</strong></span>
+            <span class="text-emerald-600 font-bold"><i class="fa-solid fa-circle-check"></i> Complete</span>
+          </div>
+        </div>
+
+        <!-- Project Card 3 -->
+        <div class="bg-white rounded-xl border border-customBorder shadow-sm overflow-hidden flex flex-col justify-between">
+          <div>
+            <div class="p-4 border-b border-customBorder bg-slate-50 flex justify-between items-center">
+              <span class="text-[10px] font-bold uppercase tracking-wider bg-amber-100 text-amber-800 border border-amber-200 px-2 py-0.5 rounded-full">Stage: Define / Scope</span>
+              <span class="text-xs font-mono font-bold text-slate-400">Project #K-03</span>
+            </div>
+            <div class="p-5 space-y-3">
+              <h4 class="font-bold text-navy text-sm leading-snug">Standardise Vendor Integration Workflows</h4>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                Mapping performance inputs from external training providers and matching to central development indices automatically.
+              </p>
+              
+              <div class="grid grid-cols-2 gap-2 pt-2 text-xs">
+                <div class="bg-red-50 p-2 rounded border border-red-100">
+                  <span class="text-[10px] text-red-700 block uppercase font-bold">Baseline TAT</span>
+                  <span class="font-bold text-slate-800">10 Days</span>
+                </div>
+                <div class="bg-emerald-50 p-2 rounded border border-emerald-100">
+                  <span class="text-[10px] text-emerald-700 block uppercase font-bold">Projected TAT</span>
+                  <span class="font-bold text-emerald-800">1.5 Days</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="p-4 bg-slate-50 border-t border-customBorder flex items-center justify-between text-xs">
+            <span class="text-slate-500">Impact: <strong>Process Accuracy Focus</strong></span>
+            <span class="text-slate-400 italic">Progress: 15%</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Lean Six Sigma Bridge Strategic Box -->
+      <div class="bg-navy text-white p-6 rounded-xl space-y-4 shadow-md">
+        <div class="flex items-center gap-2.5 text-gold font-bold text-sm">
+          <i class="fa-solid fa-medal"></i>
+          <span>Six Sigma note to the Panel</span>
+        </div>
+        <p class="text-xs text-slate-200 leading-relaxed">
+          While I hold strong practical results applying continuous improvement workflows (like shrinking TIH reporting timelines from days to minutes or mitigating potential R499K operational losses via exception tracking), I intend to formalise my capability with a Lean Six Sigma Green Belt certification upon joining RMA.
+        </p>
+      </div>
+
+    </section>
+
+    <!-- TAB 3: RACI & PROCESS MAP -->
+    <section id="tab-raci" class="tab-content p-6 md:p-8 space-y-6 hidden">
+      
+      <div>
+        <h3 class="text-xl font-bold text-navy">Process Integration & RACI Map</h3>
+        <p class="text-xs text-slate-500">Click process stages below to see ownership alignment across cross-functional partners (HRBPs, Talent Acquisition, L&D).</p>
+      </div>
+
+      <!-- Process Step Selector Bar -->
+      <div class="grid grid-cols-4 gap-2 bg-slate-200/50 p-2 rounded-xl border border-customBorder">
+        <button onclick="selectRaciStage('requisition')" id="raci-btn-requisition" class="raci-tab-btn py-2 text-xs font-bold rounded-lg bg-navy text-white transition-all shadow-sm">
+          1. Requisition
+        </button>
+        <button onclick="selectRaciStage('vetting')" id="raci-btn-vetting" class="raci-tab-btn py-2 text-xs font-bold rounded-lg text-slate-600 hover:bg-white/50 transition-all">
+          2. Interview & Vetting
+        </button>
+        <button onclick="selectRaciStage('contracting')" id="raci-btn-contracting" class="raci-tab-btn py-2 text-xs font-bold rounded-lg text-slate-600 hover:bg-white/50 transition-all">
+          3. Contracting
+        </button>
+        <button onclick="selectRaciStage('onboarding')" id="raci-btn-onboarding" class="raci-tab-btn py-2 text-xs font-bold rounded-lg text-slate-600 hover:bg-white/50 transition-all">
+          4. Tech Onboarding
+        </button>
+      </div>
+
+      <!-- RACI Table representation of the active stage -->
+      <div class="bg-white rounded-xl border border-customBorder shadow-sm overflow-hidden">
+        
+        <div class="p-5 border-b border-customBorder bg-slate-50/50">
+          <h4 id="raci-stage-title" class="font-bold text-navy text-sm">Active Stage: Requisition Process</h4>
+          <p id="raci-stage-desc" class="text-xs text-slate-500 mt-0.5">Capturing division vacancy requirements and establishing budget alignments.</p>
+        </div>
+
+        <div class="p-6">
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-4" id="raci-cards-grid">
+            
+            <!-- Person 1 -->
+            <div class="bg-[#F4F3EF] p-4 rounded-lg border border-customBorder text-center space-y-1">
+              <span class="text-[10px] font-bold text-slate-400 block uppercase">Talent Acquisition</span>
+              <div class="text-sm font-bold text-navy">TA Specialist</div>
+              <span class="inline-block mt-2 font-mono font-extrabold text-sm text-emerald-600 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full">
+                R
+              </span>
+              <p class="text-[10px] text-slate-500 leading-tight pt-1">Responsible for executing the talent capture steps.</p>
+            </div>
+
+            <!-- Person 2 -->
+            <div class="bg-[#F4F3EF] p-4 rounded-lg border border-customBorder text-center space-y-1">
+              <span class="text-[10px] font-bold text-slate-400 block uppercase">Integration Manager</span>
+              <div class="text-sm font-bold text-navy">Your Team (IM)</div>
+              <span class="inline-block mt-2 font-mono font-extrabold text-sm text-blue-600 bg-blue-50 border border-blue-200 px-3 py-1 rounded-full">
+                A
+              </span>
+              <p class="text-[10px] text-slate-500 leading-tight pt-1">Accountable for workflow standard alignment.</p>
+            </div>
+
+            <!-- Person 3 -->
+            <div class="bg-[#F4F3EF] p-4 rounded-lg border border-customBorder text-center space-y-1">
+              <span class="text-[10px] font-bold text-slate-400 block uppercase">HR Business Partner</span>
+              <div class="text-sm font-bold text-navy">HRBP</div>
+              <span class="inline-block mt-2 font-mono font-extrabold text-sm text-purple-600 bg-purple-50 border border-purple-200 px-3 py-1 rounded-full">
+                C
+              </span>
+              <p class="text-[10px] text-slate-500 leading-tight pt-1">Consulted during initial planning stages.</p>
+            </div>
+
+            <!-- Person 4 -->
+            <div class="bg-[#F4F3EF] p-4 rounded-lg border border-customBorder text-center space-y-1">
+              <span class="text-[10px] font-bold text-slate-400 block uppercase">Rewards & Benefits Exec</span>
+              <div class="text-sm font-bold text-navy">Yoli Mqoboli / Finance</div>
+              <span class="inline-block mt-2 font-mono font-extrabold text-sm text-amber-600 bg-amber-50 border border-amber-200 px-3 py-1 rounded-full">
+                I
+              </span>
+              <p class="text-[10px] text-slate-500 leading-tight pt-1">Informed once requisition is cleared for budget.</p>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- TAB 4: AI COMPLIANCE & RISK LOG -->
+    <section id="tab-ai-compliance" class="tab-content p-6 md:p-8 space-y-6 hidden">
+      
+      <div class="bg-navy text-white p-6 rounded-2xl shadow-xl space-y-4">
+        <div class="flex items-center gap-2.5 text-gold font-bold text-sm">
+          <i class="fa-solid fa-robot text-lg"></i>
+          <span>Live Demo: Automated AI Compliance Exception Monitor</span>
+        </div>
+        <p class="text-xs text-slate-200 leading-relaxed">
+          In my professional framework, continuous improvement includes writing lightweight script checks that scan system directories (like mismatches between Sage HR and SAP Payroll data structures) to catch errors before downstream systems display broken outputs. This prevents massive administrative rework.
+        </p>
+        
+        <!-- Interactive Trigger Controls -->
+        <div class="flex flex-wrap gap-2.5 pt-2">
+          <button onclick="runSampleAIScan()" class="bg-gold hover:bg-gold-dark text-navy font-bold text-xs px-4 py-2 rounded-lg transition-all flex items-center gap-1.5 shadow-sm">
+            <i class="fa-solid fa-bolt"></i> Trigger AI Exception Scan
+          </button>
+          <button onclick="clearScanLogs()" class="bg-white/10 hover:bg-white/20 text-white text-xs px-4 py-2 rounded-lg transition-all">
+            Clear Logs
+          </button>
+        </div>
+      </div>
+
+      <!-- Live Simulation Log Container -->
+      <div class="bg-white rounded-xl border border-customBorder shadow-sm overflow-hidden">
+        <div class="p-4 border-b border-customBorder bg-slate-50 flex justify-between items-center">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 bg-red-500 rounded-full animate-pulse"></span>
+            <span class="text-xs font-bold text-navy uppercase tracking-wider">Simulated Monitoring Console</span>
+          </div>
+          <span class="text-[10px] text-slate-400 font-mono">Status: Connected to Sage & SAP Databases</span>
+        </div>
+        
+        <!-- Live Terminal logs (Will be populated in Javascript dynamically) -->
+        <div id="ai-scan-console" class="p-5 font-mono text-xs space-y-2 bg-slate-900 text-slate-300 h-64 overflow-y-auto rounded-b-xl border border-slate-950">
+          <div class="text-emerald-400">&gt; [INIT] Exception monitor actively listening to integration endpoints...</div>
+          <div class="text-slate-400">&gt; No major schema exceptions recorded in the last 24 hours. Waiting for diagnostic trigger...</div>
+        </div>
+      </div>
+
+    </section>
+
+
+
+    <!-- TAB 5: WORKFORCE PULSE -->
+    <section id="tab-workforce" class="tab-content p-6 md:p-8 space-y-6 hidden">
+      <div class="flex flex-wrap justify-between items-start gap-4">
+        <div>
+          <h3 class="text-xl font-bold text-navy">Workforce Pulse & Capacity Planning</h3>
+          <p class="text-xs text-slate-500">Simulated people analytics view showing headcount movement, vacancy pressure, critical roles, and capacity risks.</p>
+        </div>
+        <div class="flex items-center gap-2 text-xs">
+          <label class="font-bold text-slate-500">People Lens:</label>
+          <select id="people-lens" onchange="updatePeopleLens()" class="bg-white border border-customBorder rounded-lg px-2.5 py-1.5 focus:ring-1 focus:ring-gold focus:outline-none">
+            <option value="group">Group View</option>
+            <option value="ops">Operations</option>
+            <option value="claims">Claims & Member Services</option>
+            <option value="shared">Corporate Shared Services</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
+        <div class="bg-white p-5 rounded-xl border border-customBorder shadow-sm"><span class="text-xs font-bold uppercase tracking-wider text-slate-400">Active Headcount</span><div id="pulse-headcount" class="text-2xl font-black text-navy mt-2">1,284</div><p class="text-[11px] text-slate-500">Permanent and fixed-term employees.</p></div>
+        <div class="bg-white p-5 rounded-xl border border-customBorder shadow-sm"><span class="text-xs font-bold uppercase tracking-wider text-slate-400">Vacancy Rate</span><div id="pulse-vacancy" class="text-2xl font-black text-navy mt-2">6.8%</div><p class="text-[11px] text-slate-500">Open approved roles vs structure.</p></div>
+        <div class="bg-white p-5 rounded-xl border border-customBorder shadow-sm"><span class="text-xs font-bold uppercase tracking-wider text-slate-400">Critical Role Cover</span><div id="pulse-cover" class="text-2xl font-black text-navy mt-2">82%</div><p class="text-[11px] text-slate-500">Roles with named successors.</p></div>
+        <div class="bg-white p-5 rounded-xl border border-customBorder shadow-sm"><span class="text-xs font-bold uppercase tracking-wider text-slate-400">Span of Control</span><div id="pulse-span" class="text-2xl font-black text-navy mt-2">1:7.4</div><p class="text-[11px] text-slate-500">Avg. direct reports per manager.</p></div>
+        <div class="bg-white p-5 rounded-xl border border-customBorder shadow-sm"><span class="text-xs font-bold uppercase tracking-wider text-slate-400">Overtime Hotspots</span><div id="pulse-overtime" class="text-2xl font-black text-amber-600 mt-2">11</div><p class="text-[11px] text-slate-500">Teams above monthly threshold.</p></div>
+      </div>
+
+      <div class="grid lg:grid-cols-3 gap-6">
+        <div class="bg-white p-6 rounded-xl border border-customBorder shadow-sm lg:col-span-2 space-y-4">
+          <div class="flex justify-between items-center"><h4 class="font-bold text-navy text-sm">Headcount vs Vacancy Pressure by Division</h4><span class="text-[11px] text-slate-400 font-mono">Demo Data</span></div>
+          <div class="space-y-4">
+            <div><div class="flex justify-between text-xs mb-1"><span class="font-bold text-slate-600">Operations</span><span>512 HC / 8.2% vacancy</span></div><div class="h-3 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-navy rounded-full" style="width:82%"></div></div></div>
+            <div><div class="flex justify-between text-xs mb-1"><span class="font-bold text-slate-600">Claims & Member Services</span><span>356 HC / 5.9% vacancy</span></div><div class="h-3 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-navy-light rounded-full" style="width:66%"></div></div></div>
+            <div><div class="flex justify-between text-xs mb-1"><span class="font-bold text-slate-600">RML Life Operations</span><span>188 HC / 9.6% vacancy</span></div><div class="h-3 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-amber-500 rounded-full" style="width:96%"></div></div></div>
+            <div><div class="flex justify-between text-xs mb-1"><span class="font-bold text-slate-600">Shared Services</span><span>228 HC / 3.7% vacancy</span></div><div class="h-3 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-emerald-500 rounded-full" style="width:37%"></div></div></div>
+          </div>
+          <div class="grid md:grid-cols-3 gap-3 pt-2">
+            <div class="bg-[#F4F3EF] rounded-lg p-3 border border-customBorder"><span class="text-[10px] uppercase font-bold text-slate-400">People Question</span><p class="text-xs text-slate-700 mt-1">Where are we short-staffed against approved structure?</p></div>
+            <div class="bg-[#F4F3EF] rounded-lg p-3 border border-customBorder"><span class="text-[10px] uppercase font-bold text-slate-400">Trigger</span><p class="text-xs text-slate-700 mt-1">Vacancy rate above 8% or overtime above threshold.</p></div>
+            <div class="bg-[#F4F3EF] rounded-lg p-3 border border-customBorder"><span class="text-[10px] uppercase font-bold text-slate-400">Action</span><p class="text-xs text-slate-700 mt-1">Escalate recruitment priority or review workload allocation.</p></div>
+          </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-xl border border-customBorder shadow-sm space-y-4">
+          <h4 class="font-bold text-navy text-sm">Leadership Watchlist</h4>
+          <div class="space-y-3 text-xs">
+            <div class="p-3 bg-red-50 border border-red-100 rounded-lg"><div class="font-bold text-red-800">High Risk: RML Claims Assessors</div><p class="text-slate-600 mt-1">9 vacancies, 18% overtime, attrition up 2.1 pts.</p></div>
+            <div class="p-3 bg-amber-50 border border-amber-100 rounded-lg"><div class="font-bold text-amber-800">Medium Risk: Regional Branch Leads</div><p class="text-slate-600 mt-1">Succession cover below target in 3 regions.</p></div>
+            <div class="p-3 bg-emerald-50 border border-emerald-100 rounded-lg"><div class="font-bold text-emerald-800">Stable: Corporate Finance</div><p class="text-slate-600 mt-1">Vacancy and absenteeism indicators within tolerance.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 6: TALENT ACQUISITION -->
+    <section id="tab-talent" class="tab-content p-6 md:p-8 space-y-6 hidden">
+      <div>
+        <h3 class="text-xl font-bold text-navy">Talent Acquisition & Recruitment Funnel</h3>
+        <p class="text-xs text-slate-500">Shows the core hiring measures People Teams ask for: pipeline volume, ageing vacancies, quality of hire, source effectiveness, and candidate experience.</p>
+      </div>
+
+      <div class="grid lg:grid-cols-4 gap-4">
+        <div class="bg-white p-5 rounded-xl border border-customBorder shadow-sm"><span class="text-xs font-bold uppercase text-slate-400">Open Requisitions</span><div class="text-2xl font-black text-navy mt-2">87</div><p class="text-[11px] text-slate-500">24 aged beyond SLA.</p></div>
+        <div class="bg-white p-5 rounded-xl border border-customBorder shadow-sm"><span class="text-xs font-bold uppercase text-slate-400">Offer Acceptance</span><div class="text-2xl font-black text-emerald-700 mt-2">91%</div><p class="text-[11px] text-slate-500">Target: 88%.</p></div>
+        <div class="bg-white p-5 rounded-xl border border-customBorder shadow-sm"><span class="text-xs font-bold uppercase text-slate-400">Candidate NPS</span><div class="text-2xl font-black text-navy mt-2">+42</div><p class="text-[11px] text-slate-500">Survey after interview stage.</p></div>
+        <div class="bg-white p-5 rounded-xl border border-customBorder shadow-sm"><span class="text-xs font-bold uppercase text-slate-400">Hiring Manager SLA</span><div class="text-2xl font-black text-amber-600 mt-2">73%</div><p class="text-[11px] text-slate-500">Feedback within 48 hours.</p></div>
+      </div>
+
+      <div class="grid lg:grid-cols-5 gap-6">
+        <div class="bg-white p-6 rounded-xl border border-customBorder shadow-sm lg:col-span-3 space-y-4">
+          <h4 class="font-bold text-navy text-sm">Recruitment Funnel Conversion</h4>
+          <div class="space-y-3 text-xs">
+            <div class="flex items-center gap-3"><span class="w-28 font-bold text-slate-500">Applied</span><div class="flex-1 h-8 bg-navy rounded-r-lg flex items-center px-3 text-white font-bold" style="width:100%">1,842</div></div>
+            <div class="flex items-center gap-3"><span class="w-28 font-bold text-slate-500">Screened</span><div class="flex-1 h-8 bg-navy-light rounded-r-lg flex items-center px-3 text-white font-bold" style="max-width:72%">1,326</div></div>
+            <div class="flex items-center gap-3"><span class="w-28 font-bold text-slate-500">Interviewed</span><div class="flex-1 h-8 bg-gold rounded-r-lg flex items-center px-3 text-navy font-bold" style="max-width:38%">703</div></div>
+            <div class="flex items-center gap-3"><span class="w-28 font-bold text-slate-500">Offered</span><div class="flex-1 h-8 bg-emerald-500 rounded-r-lg flex items-center px-3 text-white font-bold" style="max-width:15%">276</div></div>
+            <div class="flex items-center gap-3"><span class="w-28 font-bold text-slate-500">Accepted</span><div class="flex-1 h-8 bg-emerald-700 rounded-r-lg flex items-center px-3 text-white font-bold" style="max-width:13%">251</div></div>
+          </div>
+        </div>
+        <div class="bg-white rounded-xl border border-customBorder shadow-sm lg:col-span-2 overflow-hidden">
+          <div class="p-4 border-b border-customBorder bg-slate-50"><h4 class="font-bold text-navy text-sm">Aged Vacancy Exceptions</h4></div>
+          <table class="w-full text-xs">
+            <thead class="bg-[#F4F3EF] text-slate-500"><tr><th class="text-left p-3">Role Family</th><th class="text-left p-3">Age</th><th class="text-left p-3">Blocker</th></tr></thead>
+            <tbody class="divide-y divide-customBorder">
+              <tr><td class="p-3 font-bold text-navy">Claims Assessor</td><td class="p-3 text-red-700 font-bold">64d</td><td class="p-3">Scarce skills</td></tr>
+              <tr><td class="p-3 font-bold text-navy">Actuarial Analyst</td><td class="p-3 text-amber-700 font-bold">47d</td><td class="p-3">Comp alignment</td></tr>
+              <tr><td class="p-3 font-bold text-navy">Branch Consultant</td><td class="p-3 text-amber-700 font-bold">39d</td><td class="p-3">Manager feedback</td></tr>
+              <tr><td class="p-3 font-bold text-navy">Data Engineer</td><td class="p-3 text-emerald-700 font-bold">21d</td><td class="p-3">Assessment pending</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 7: EMPLOYEE EXPERIENCE -->
+    <section id="tab-experience" class="tab-content p-6 md:p-8 space-y-6 hidden">
+      <div>
+        <h3 class="text-xl font-bold text-navy">Employee Experience, ER & Wellbeing</h3>
+        <p class="text-xs text-slate-500">Combines engagement sentiment, absenteeism, employee relations cases, retention risk, and manager action follow-ups.</p>
+      </div>
+
+      <div class="grid lg:grid-cols-4 gap-4">
+        <div class="bg-white p-5 rounded-xl border border-customBorder shadow-sm"><span class="text-xs font-bold uppercase text-slate-400">Engagement Score</span><div class="text-2xl font-black text-navy mt-2">74%</div><p class="text-[11px] text-slate-500">Quarterly pulse survey.</p></div>
+        <div class="bg-white p-5 rounded-xl border border-customBorder shadow-sm"><span class="text-xs font-bold uppercase text-slate-400">Absenteeism</span><div class="text-2xl font-black text-amber-600 mt-2">2.4%</div><p class="text-[11px] text-slate-500">YTD rolling average.</p></div>
+        <div class="bg-white p-5 rounded-xl border border-customBorder shadow-sm"><span class="text-xs font-bold uppercase text-slate-400">ER Case Closure</span><div class="text-2xl font-black text-emerald-700 mt-2">86%</div><p class="text-[11px] text-slate-500">Closed within target SLA.</p></div>
+        <div class="bg-white p-5 rounded-xl border border-customBorder shadow-sm"><span class="text-xs font-bold uppercase text-slate-400">Retention Risk</span><div class="text-2xl font-black text-red-700 mt-2">38</div><p class="text-[11px] text-slate-500">Employees flagged for HRBP review.</p></div>
+      </div>
+
+      <div class="grid lg:grid-cols-3 gap-6">
+        <div class="bg-white p-6 rounded-xl border border-customBorder shadow-sm lg:col-span-2">
+          <div class="flex justify-between items-center mb-4"><h4 class="font-bold text-navy text-sm">Engagement Drivers by Theme</h4><span class="text-[11px] text-slate-400 font-mono">Pulse Survey</span></div>
+          <div class="grid md:grid-cols-2 gap-4 text-xs">
+            <div class="p-4 rounded-lg bg-emerald-50 border border-emerald-100"><div class="font-bold text-emerald-800">Manager Support</div><div class="h-2 bg-white rounded-full my-2"><div class="h-full bg-emerald-500 rounded-full" style="width:81%"></div></div><span>81% favourable</span></div>
+            <div class="p-4 rounded-lg bg-amber-50 border border-amber-100"><div class="font-bold text-amber-800">Career Growth</div><div class="h-2 bg-white rounded-full my-2"><div class="h-full bg-amber-500 rounded-full" style="width:62%"></div></div><span>62% favourable</span></div>
+            <div class="p-4 rounded-lg bg-emerald-50 border border-emerald-100"><div class="font-bold text-emerald-800">Purpose & Belonging</div><div class="h-2 bg-white rounded-full my-2"><div class="h-full bg-emerald-500 rounded-full" style="width:77%"></div></div><span>77% favourable</span></div>
+            <div class="p-4 rounded-lg bg-red-50 border border-red-100"><div class="font-bold text-red-800">Workload Balance</div><div class="h-2 bg-white rounded-full my-2"><div class="h-full bg-red-500 rounded-full" style="width:49%"></div></div><span>49% favourable</span></div>
+          </div>
+        </div>
+        <div class="bg-white p-6 rounded-xl border border-customBorder shadow-sm space-y-4">
+          <h4 class="font-bold text-navy text-sm">HRBP Action Queue</h4>
+          <div class="space-y-3 text-xs">
+            <div class="p-3 border-l-4 border-red-500 bg-red-50 rounded-r-lg"><strong>Workload intervention:</strong> RML claims team requires manager review.</div>
+            <div class="p-3 border-l-4 border-amber-500 bg-amber-50 rounded-r-lg"><strong>Career pathways:</strong> 18 employees requested growth plans.</div>
+            <div class="p-3 border-l-4 border-emerald-500 bg-emerald-50 rounded-r-lg"><strong>Recognition:</strong> Operations branch survey improved by 9 pts.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 8: LEARNING AND SKILLS -->
+    <section id="tab-learning" class="tab-content p-6 md:p-8 space-y-6 hidden">
+      <div>
+        <h3 class="text-xl font-bold text-navy">Learning, Skills & Compliance Readiness</h3>
+        <p class="text-xs text-slate-500">Illustrates how the hub can track LMS completion, scarce skills, leadership bench strength, and mandatory compliance training.</p>
+      </div>
+
+      <div class="grid lg:grid-cols-4 gap-4">
+        <div class="bg-white p-5 rounded-xl border border-customBorder shadow-sm"><span class="text-xs font-bold uppercase text-slate-400">Mandatory Training</span><div class="text-2xl font-black text-emerald-700 mt-2">93%</div><p class="text-[11px] text-slate-500">Completion across active employees.</p></div>
+        <div class="bg-white p-5 rounded-xl border border-customBorder shadow-sm"><span class="text-xs font-bold uppercase text-slate-400">Skills Gaps</span><div class="text-2xl font-black text-amber-600 mt-2">41</div><p class="text-[11px] text-slate-500">Open priority capabilities.</p></div>
+        <div class="bg-white p-5 rounded-xl border border-customBorder shadow-sm"><span class="text-xs font-bold uppercase text-slate-400">Leadership Bench</span><div class="text-2xl font-black text-navy mt-2">68%</div><p class="text-[11px] text-slate-500">Critical roles with ready-now successors.</p></div>
+        <div class="bg-white p-5 rounded-xl border border-customBorder shadow-sm"><span class="text-xs font-bold uppercase text-slate-400">Learning Hours</span><div class="text-2xl font-black text-navy mt-2">18.6</div><p class="text-[11px] text-slate-500">Average hours per employee YTD.</p></div>
+      </div>
+
+      <div class="grid lg:grid-cols-2 gap-6">
+        <div class="bg-white rounded-xl border border-customBorder shadow-sm overflow-hidden">
+          <div class="p-4 border-b border-customBorder bg-slate-50"><h4 class="font-bold text-navy text-sm">Skills Heatmap</h4></div>
+          <div class="p-5 grid grid-cols-4 gap-2 text-center text-[11px]">
+            <div class="font-bold text-slate-500">Skill</div><div class="font-bold text-slate-500">Ops</div><div class="font-bold text-slate-500">Claims</div><div class="font-bold text-slate-500">Shared</div>
+            <div class="font-bold text-left">Data Literacy</div><div class="bg-emerald-100 text-emerald-800 p-2 rounded">High</div><div class="bg-amber-100 text-amber-800 p-2 rounded">Med</div><div class="bg-emerald-100 text-emerald-800 p-2 rounded">High</div>
+            <div class="font-bold text-left">POPIA</div><div class="bg-emerald-100 text-emerald-800 p-2 rounded">High</div><div class="bg-emerald-100 text-emerald-800 p-2 rounded">High</div><div class="bg-amber-100 text-amber-800 p-2 rounded">Med</div>
+            <div class="font-bold text-left">Claims Systems</div><div class="bg-amber-100 text-amber-800 p-2 rounded">Med</div><div class="bg-emerald-100 text-emerald-800 p-2 rounded">High</div><div class="bg-red-100 text-red-800 p-2 rounded">Low</div>
+            <div class="font-bold text-left">Leadership</div><div class="bg-amber-100 text-amber-800 p-2 rounded">Med</div><div class="bg-red-100 text-red-800 p-2 rounded">Low</div><div class="bg-amber-100 text-amber-800 p-2 rounded">Med</div>
+          </div>
+        </div>
+        <div class="bg-white rounded-xl border border-customBorder shadow-sm overflow-hidden">
+          <div class="p-4 border-b border-customBorder bg-slate-50"><h4 class="font-bold text-navy text-sm">Compliance Learning Exceptions</h4></div>
+          <div class="p-5 space-y-3 text-xs">
+            <div class="flex justify-between p-3 bg-red-50 border border-red-100 rounded-lg"><span><strong>POPIA refresher overdue</strong><br><span class="text-slate-500">Claims & Member Services</span></span><span class="font-black text-red-700">17</span></div>
+            <div class="flex justify-between p-3 bg-amber-50 border border-amber-100 rounded-lg"><span><strong>Ethics declaration pending</strong><br><span class="text-slate-500">All divisions</span></span><span class="font-black text-amber-700">46</span></div>
+            <div class="flex justify-between p-3 bg-emerald-50 border border-emerald-100 rounded-lg"><span><strong>Manager onboarding complete</strong><br><span class="text-slate-500">New leaders</span></span><span class="font-black text-emerald-700">95%</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 9: PAYROLL AND BENEFITS -->
+    <section id="tab-payroll" class="tab-content p-6 md:p-8 space-y-6 hidden">
+      <div>
+        <h3 class="text-xl font-bold text-navy">Payroll, Benefits & People Data Governance</h3>
+        <p class="text-xs text-slate-500">Simulated control room for the People Team questions around payroll accuracy, benefits enrolment, master-data quality, and exception prevention.</p>
+      </div>
+
+      <div class="grid lg:grid-cols-4 gap-4">
+        <div class="bg-white p-5 rounded-xl border border-customBorder shadow-sm"><span class="text-xs font-bold uppercase text-slate-400">Payroll Accuracy</span><div class="text-2xl font-black text-emerald-700 mt-2">99.3%</div><p class="text-[11px] text-slate-500">Clean payslips after pre-run validation.</p></div>
+        <div class="bg-white p-5 rounded-xl border border-customBorder shadow-sm"><span class="text-xs font-bold uppercase text-slate-400">Master Data Issues</span><div class="text-2xl font-black text-amber-600 mt-2">29</div><p class="text-[11px] text-slate-500">Open Sage/SAP/HRIS mismatches.</p></div>
+        <div class="bg-white p-5 rounded-xl border border-customBorder shadow-sm"><span class="text-xs font-bold uppercase text-slate-400">Benefits Enrolment</span><div class="text-2xl font-black text-navy mt-2">96%</div><p class="text-[11px] text-slate-500">Employees with complete selections.</p></div>
+        <div class="bg-white p-5 rounded-xl border border-customBorder shadow-sm"><span class="text-xs font-bold uppercase text-slate-400">Audit Readiness</span><div class="text-2xl font-black text-emerald-700 mt-2">Green</div><p class="text-[11px] text-slate-500">Controls operating effectively.</p></div>
+      </div>
+
+      <div class="grid lg:grid-cols-3 gap-6">
+        <div class="bg-white rounded-xl border border-customBorder shadow-sm lg:col-span-2 overflow-hidden">
+          <div class="p-4 border-b border-customBorder bg-slate-50"><h4 class="font-bold text-navy text-sm">Pre-Payroll Exception Queue</h4></div>
+          <table class="w-full text-xs">
+            <thead class="bg-[#F4F3EF] text-slate-500"><tr><th class="text-left p-3">Control</th><th class="text-left p-3">Exceptions</th><th class="text-left p-3">Owner</th><th class="text-left p-3">Status</th></tr></thead>
+            <tbody class="divide-y divide-customBorder">
+              <tr><td class="p-3 font-bold text-navy">Cost centre mismatch</td><td class="p-3">12</td><td class="p-3">People Ops</td><td class="p-3"><span class="bg-amber-100 text-amber-800 px-2 py-1 rounded-full font-bold">In review</span></td></tr>
+              <tr><td class="p-3 font-bold text-navy">Banking detail validation</td><td class="p-3">4</td><td class="p-3">Payroll</td><td class="p-3"><span class="bg-red-100 text-red-800 px-2 py-1 rounded-full font-bold">Urgent</span></td></tr>
+              <tr><td class="p-3 font-bold text-navy">Leave balance variance</td><td class="p-3">9</td><td class="p-3">HRIS</td><td class="p-3"><span class="bg-amber-100 text-amber-800 px-2 py-1 rounded-full font-bold">Pending</span></td></tr>
+              <tr><td class="p-3 font-bold text-navy">New starter not payroll-ready</td><td class="p-3">4</td><td class="p-3">TA / HRBP</td><td class="p-3"><span class="bg-emerald-100 text-emerald-800 px-2 py-1 rounded-full font-bold">Actioned</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="bg-navy text-white p-6 rounded-xl shadow-md space-y-4">
+          <div class="text-gold font-bold text-sm flex items-center gap-2"><i class="fa-solid fa-lock"></i> Governance Narrative</div>
+          <p class="text-xs text-slate-200 leading-relaxed">This view turns People data quality into a measurable control environment: every exception has a type, owner, age, financial impact, and closure SLA before payroll is finalised.</p>
+          <div class="bg-white/10 rounded-lg p-3 text-[11px] text-slate-200 border border-white/10"><strong class="text-gold">Demo value:</strong> fewer manual reconciliations, fewer payroll queries, clearer audit evidence, and faster response to employee-impacting issues.</div>
+        </div>
+      </div>
+    </section>
+
+
+
+    <!-- TAB 10: 30-90 DAY PEOPLE DATA AND SYSTEMS STRATEGY -->
+    <section id="tab-strategy" class="tab-content p-6 md:p-8 space-y-6 hidden">
+      <div class="flex flex-wrap justify-between items-start gap-4">
+        <div>
+          <h3 class="text-xl font-bold text-navy">30-90 Day People Data, Systems & Maturity Strategy</h3>
+          <p class="text-xs text-slate-500 max-w-4xl">A practical first-year plan for Claude and the People Analytics / Integration team to close the current hub gap, stabilise people reporting, and move RMA from fragmented operational reporting to governed, predictive, decision-ready People intelligence.</p>
+        </div>
+        <div class="bg-white border border-customBorder rounded-xl px-4 py-3 text-xs shadow-sm">
+          <div class="font-bold text-navy flex items-center gap-2"><i class="fa-solid fa-bullseye text-gold"></i> Strategy North Star</div>
+          <p class="text-slate-600 mt-1 max-w-md">One trusted People operating layer: clear definitions, automated pipelines, governed data ownership, and dashboards that trigger action rather than simply describe history.</p>
+        </div>
+      </div>
+
+      <!-- Strategic Gap Statement -->
+      <div class="bg-navy text-white p-6 rounded-2xl shadow-xl grid lg:grid-cols-3 gap-6 items-start">
+        <div class="lg:col-span-2 space-y-3">
+          <div class="text-gold font-bold text-sm flex items-center gap-2"><i class="fa-solid fa-triangle-exclamation"></i> Gap this prototype is solving</div>
+          <p class="text-xs text-slate-200 leading-relaxed">The prototype demonstrates a gap that commonly exists in People functions: operational data is available, but it is spread across HRIS, recruitment, payroll, learning, benefits, and case-management processes. Without a single governed hub, teams spend time reconciling numbers, debating definitions, manually preparing packs, and reacting late to workforce risks.</p>
+          <p class="text-xs text-slate-200 leading-relaxed">The strategy is to create a repeatable People intelligence capability that standardises definitions, automates refreshes, improves data quality, prioritises exceptions, and helps HRBPs, TA, L&D, Rewards, Payroll, and Executives make faster and better decisions.</p>
+        </div>
+        <div class="bg-white/10 border border-white/10 rounded-xl p-4 text-xs space-y-2">
+          <div class="font-bold text-gold uppercase tracking-wider text-[10px]">Success by fiscal year end</div>
+          <ul class="space-y-1.5 text-slate-200 list-disc list-inside">
+            <li>People metrics governed and signed off.</li>
+            <li>Priority dashboards refreshed automatically.</li>
+            <li>Critical exceptions routed to accountable owners.</li>
+            <li>Data quality measured before reporting is published.</li>
+            <li>People Team uses one shared language for decisions.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Horizon Roadmap -->
+      <div class="grid lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-xl border border-customBorder shadow-sm overflow-hidden">
+          <div class="p-4 bg-slate-50 border-b border-customBorder flex items-center justify-between"><h4 class="font-bold text-navy text-sm">Days 0-30</h4><span class="text-[10px] bg-gold-light text-gold-dark px-2 py-1 rounded-full font-bold">Discover</span></div>
+          <div class="p-5 space-y-3 text-xs text-slate-600">
+            <p class="font-bold text-navy">Stabilise understanding and map the landscape.</p>
+            <ul class="space-y-2 list-disc list-inside">
+              <li>Confirm People Team priorities, pain points, and decision rhythms.</li>
+              <li>Inventory source systems, owners, reports, extracts, and manual trackers.</li>
+              <li>Identify duplicate metrics and conflicting definitions.</li>
+              <li>Profile data quality for headcount, TA, payroll, absence, learning, and ER.</li>
+              <li>Build a metric dictionary and first issue log.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="bg-white rounded-xl border border-customBorder shadow-sm overflow-hidden">
+          <div class="p-4 bg-slate-50 border-b border-customBorder flex items-center justify-between"><h4 class="font-bold text-navy text-sm">Days 31-60</h4><span class="text-[10px] bg-purple-100 text-purple-800 px-2 py-1 rounded-full font-bold">Design</span></div>
+          <div class="p-5 space-y-3 text-xs text-slate-600">
+            <p class="font-bold text-navy">Create the governed operating model.</p>
+            <ul class="space-y-2 list-disc list-inside">
+              <li>Prioritise MVP dashboards and agree the first metric release list.</li>
+              <li>Define data ownership, approval workflow, and refresh cadence.</li>
+              <li>Design master-data controls for employee, position, cost centre, and candidate data.</li>
+              <li>Build prototype pipelines and exception logic for high-risk areas.</li>
+              <li>Agree dashboard audiences, access levels, and escalation rules.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="bg-white rounded-xl border border-customBorder shadow-sm overflow-hidden">
+          <div class="p-4 bg-slate-50 border-b border-customBorder flex items-center justify-between"><h4 class="font-bold text-navy text-sm">Days 61-90</h4><span class="text-[10px] bg-emerald-100 text-emerald-800 px-2 py-1 rounded-full font-bold">Deliver</span></div>
+          <div class="p-5 space-y-3 text-xs text-slate-600">
+            <p class="font-bold text-navy">Launch the first controlled release.</p>
+            <ul class="space-y-2 list-disc list-inside">
+              <li>Publish the MVP People Hub with core executive and operational views.</li>
+              <li>Automate priority refreshes and reduce spreadsheet dependency.</li>
+              <li>Implement recurring data quality scorecards and owner sign-off.</li>
+              <li>Train People users on definitions, filters, and action queues.</li>
+              <li>Set up feedback loops for enhancements and adoption measurement.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="bg-white rounded-xl border border-customBorder shadow-sm overflow-hidden">
+          <div class="p-4 bg-slate-50 border-b border-customBorder flex items-center justify-between"><h4 class="font-bold text-navy text-sm">Rest of fiscal</h4><span class="text-[10px] bg-navy text-white px-2 py-1 rounded-full font-bold">Scale</span></div>
+          <div class="p-5 space-y-3 text-xs text-slate-600">
+            <p class="font-bold text-navy">Move from reporting to intelligence.</p>
+            <ul class="space-y-2 list-disc list-inside">
+              <li>Expand into predictive workforce risk, skills planning, and scenario modelling.</li>
+              <li>Integrate more source systems and reduce manual handoffs.</li>
+              <li>Introduce self-service analytics with governed semantic definitions.</li>
+              <li>Link People metrics to business outcomes, cost, risk, and service delivery.</li>
+              <li>Formalise quarterly maturity reviews and roadmap refreshes.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Maturity Categorisation Filter -->
+      <div class="bg-white rounded-xl border border-customBorder shadow-sm overflow-hidden">
+        <div class="p-5 border-b border-customBorder bg-slate-50 flex flex-wrap justify-between items-center gap-3">
+          <div>
+            <h4 class="font-bold text-navy text-sm">Data & Systems Maturity Categorisation</h4>
+            <p class="text-xs text-slate-500">Categorises current maturity, target maturity, key gaps, and actions required to move each area upward.</p>
+          </div>
+          <div class="flex items-center gap-2 text-xs">
+            <label class="font-bold text-slate-500">View category:</label>
+            <select id="maturity-filter" onchange="filterMaturityRows()" class="bg-white border border-customBorder rounded-lg px-2.5 py-1.5 focus:ring-1 focus:ring-gold focus:outline-none">
+              <option value="all">All categories</option>
+              <option value="data">Data</option>
+              <option value="systems">Systems</option>
+              <option value="process">Process</option>
+              <option value="governance">Governance</option>
+              <option value="adoption">Adoption</option>
+            </select>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs" id="maturity-table">
+            <thead class="bg-[#F4F3EF] text-slate-500">
+              <tr><th class="text-left p-3">Category</th><th class="text-left p-3">Capability</th><th class="text-left p-3">Current maturity</th><th class="text-left p-3">Target maturity</th><th class="text-left p-3">Gap to close</th><th class="text-left p-3">Move-the-needle action</th><th class="text-left p-3">Evidence of progress</th></tr>
+            </thead>
+            <tbody class="divide-y divide-customBorder">
+              <tr data-category="data"><td class="p-3 font-bold text-navy">Data</td><td class="p-3">Metric definitions</td><td class="p-3"><span class="bg-amber-100 text-amber-800 px-2 py-1 rounded-full font-bold">Level 2: Defined locally</span></td><td class="p-3"><span class="bg-emerald-100 text-emerald-800 px-2 py-1 rounded-full font-bold">Level 4: Governed</span></td><td class="p-3">Different teams may calculate the same metric differently.</td><td class="p-3">Create signed-off metric dictionary with owner, formula, source, refresh, and usage guidance.</td><td class="p-3">Metric dictionary adopted in dashboard and packs.</td></tr>
+              <tr data-category="data"><td class="p-3 font-bold text-navy">Data</td><td class="p-3">Master data quality</td><td class="p-3"><span class="bg-red-100 text-red-800 px-2 py-1 rounded-full font-bold">Level 1: Reactive</span></td><td class="p-3"><span class="bg-emerald-100 text-emerald-800 px-2 py-1 rounded-full font-bold">Level 4: Controlled</span></td><td class="p-3">Employee, position, cost centre, manager, and org fields can be incomplete or inconsistent.</td><td class="p-3">Introduce pre-publish validation rules and exception queues with accountable owners.</td><td class="p-3">Open exceptions, ageing, and closure SLA visible weekly.</td></tr>
+              <tr data-category="systems"><td class="p-3 font-bold text-navy">Systems</td><td class="p-3">Source integration</td><td class="p-3"><span class="bg-amber-100 text-amber-800 px-2 py-1 rounded-full font-bold">Level 2: Extract based</span></td><td class="p-3"><span class="bg-emerald-100 text-emerald-800 px-2 py-1 rounded-full font-bold">Level 4: Automated</span></td><td class="p-3">Manual extracts create timing differences and reconciliation effort.</td><td class="p-3">Build scheduled data pipelines for HRIS, recruitment, payroll, LMS, and ER case data.</td><td class="p-3">Refresh success rate, runtime, and failure alerts monitored.</td></tr>
+              <tr data-category="systems"><td class="p-3 font-bold text-navy">Systems</td><td class="p-3">Single People Hub</td><td class="p-3"><span class="bg-amber-100 text-amber-800 px-2 py-1 rounded-full font-bold">Level 2: Dashboard prototypes</span></td><td class="p-3"><span class="bg-emerald-100 text-emerald-800 px-2 py-1 rounded-full font-bold">Level 4: Operational product</span></td><td class="p-3">Insights are split across packs, spreadsheets, and local trackers.</td><td class="p-3">Release hub modules by audience: executive, HRBP, TA, payroll, L&D, and governance.</td><td class="p-3">Monthly active users, reduced manual packs, and faster issue resolution.</td></tr>
+              <tr data-category="process"><td class="p-3 font-bold text-navy">Process</td><td class="p-3">Exception management</td><td class="p-3"><span class="bg-red-100 text-red-800 px-2 py-1 rounded-full font-bold">Level 1: Ad hoc</span></td><td class="p-3"><span class="bg-emerald-100 text-emerald-800 px-2 py-1 rounded-full font-bold">Level 4: SLA managed</span></td><td class="p-3">Issues are found late and resolved through emails or offline follow-ups.</td><td class="p-3">Standardise exception type, owner, severity, due date, root cause, and closure reason.</td><td class="p-3">Aged exceptions reduce and recurring root causes are eliminated.</td></tr>
+              <tr data-category="process"><td class="p-3 font-bold text-navy">Process</td><td class="p-3">People planning cadence</td><td class="p-3"><span class="bg-amber-100 text-amber-800 px-2 py-1 rounded-full font-bold">Level 2: Periodic review</span></td><td class="p-3"><span class="bg-emerald-100 text-emerald-800 px-2 py-1 rounded-full font-bold">Level 4: Decision rhythm</span></td><td class="p-3">Workforce planning may be disconnected from TA, L&D, finance, and attrition signals.</td><td class="p-3">Create monthly People performance forums with standard packs and action logs.</td><td class="p-3">Actions have owners, due dates, and measurable movement.</td></tr>
+              <tr data-category="governance"><td class="p-3 font-bold text-navy">Governance</td><td class="p-3">Ownership model</td><td class="p-3"><span class="bg-amber-100 text-amber-800 px-2 py-1 rounded-full font-bold">Level 2: Informal</span></td><td class="p-3"><span class="bg-emerald-100 text-emerald-800 px-2 py-1 rounded-full font-bold">Level 4: Accountable</span></td><td class="p-3">Metric, source, and issue ownership may not be visible to users.</td><td class="p-3">Create RACI per domain and publish business owner, data owner, steward, and technical owner.</td><td class="p-3">Every priority metric and control has a named accountable owner.</td></tr>
+              <tr data-category="governance"><td class="p-3 font-bold text-navy">Governance</td><td class="p-3">Privacy and access</td><td class="p-3"><span class="bg-amber-100 text-amber-800 px-2 py-1 rounded-full font-bold">Level 2: Role based</span></td><td class="p-3"><span class="bg-emerald-100 text-emerald-800 px-2 py-1 rounded-full font-bold">Level 4: Auditable</span></td><td class="p-3">Sensitive People data must be segmented by audience and purpose.</td><td class="p-3">Define access tiers, masking rules, audit logs, and approval workflow for sensitive views.</td><td class="p-3">Access review completed and exceptions documented.</td></tr>
+              <tr data-category="adoption"><td class="p-3 font-bold text-navy">Adoption</td><td class="p-3">Self-service capability</td><td class="p-3"><span class="bg-red-100 text-red-800 px-2 py-1 rounded-full font-bold">Level 1: Analyst dependent</span></td><td class="p-3"><span class="bg-emerald-100 text-emerald-800 px-2 py-1 rounded-full font-bold">Level 4: Guided self-service</span></td><td class="p-3">Users rely on analysts for standard questions and one-off extracts.</td><td class="p-3">Create guided hub views, definitions, tooltips, and office-hour enablement sessions.</td><td class="p-3">Reduction in repeat extract requests and higher dashboard usage.</td></tr>
+              <tr data-category="adoption"><td class="p-3 font-bold text-navy">Adoption</td><td class="p-3">Insight-to-action behaviour</td><td class="p-3"><span class="bg-amber-100 text-amber-800 px-2 py-1 rounded-full font-bold">Level 2: Report consumed</span></td><td class="p-3"><span class="bg-emerald-100 text-emerald-800 px-2 py-1 rounded-full font-bold">Level 4: Action tracked</span></td><td class="p-3">Dashboards show issues but do not always drive ownership and closure.</td><td class="p-3">Add action queues, comments, action status, and management follow-up cadence.</td><td class="p-3">Open actions, overdue actions, and resolved risks are reported monthly.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Team Operating Model -->
+      <div class="grid lg:grid-cols-3 gap-6">
+        <div class="bg-white rounded-xl border border-customBorder shadow-sm overflow-hidden lg:col-span-2">
+          <div class="p-4 border-b border-customBorder bg-slate-50"><h4 class="font-bold text-navy text-sm">Team Focus Areas by Workstream</h4></div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs">
+              <thead class="bg-[#F4F3EF] text-slate-500"><tr><th class="text-left p-3">Workstream</th><th class="text-left p-3">Claude / Team focus</th><th class="text-left p-3">First deliverable</th><th class="text-left p-3">Fiscal-year outcome</th></tr></thead>
+              <tbody class="divide-y divide-customBorder">
+                <tr><td class="p-3 font-bold text-navy">People Analytics Product</td><td class="p-3">Turn the prototype into a prioritised hub product with release cycles.</td><td class="p-3">MVP backlog, audience map, and dashboard release plan.</td><td class="p-3">A governed People Hub used for standard executive and operational reviews.</td></tr>
+                <tr><td class="p-3 font-bold text-navy">Data Engineering</td><td class="p-3">Build trusted pipelines, validation rules, and reusable data marts.</td><td class="p-3">Automated headcount, TA, payroll, and absence datasets.</td><td class="p-3">Less manual reconciliation and reliable refresh cadence.</td></tr>
+                <tr><td class="p-3 font-bold text-navy">Data Governance</td><td class="p-3">Define metric owners, source owners, stewardship rules, and access tiers.</td><td class="p-3">People metric dictionary and data quality scorecard.</td><td class="p-3">One version of truth for People reporting.</td></tr>
+                <tr><td class="p-3 font-bold text-navy">Continuous Improvement</td><td class="p-3">Use dashboard insights to remove process waste and recurring exceptions.</td><td class="p-3">Top 10 People process pain points with value and effort scoring.</td><td class="p-3">Measurable cycle-time, quality, and employee-experience improvements.</td></tr>
+                <tr><td class="p-3 font-bold text-navy">Enablement & Adoption</td><td class="p-3">Help People users understand and trust the hub.</td><td class="p-3">Training guides, terminology page, and business-user demos.</td><td class="p-3">Users self-serve common questions and act on standardised queues.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="bg-white rounded-xl border border-customBorder shadow-sm overflow-hidden">
+          <div class="p-4 border-b border-customBorder bg-slate-50"><h4 class="font-bold text-navy text-sm">Maturity Ladder</h4></div>
+          <div class="p-5 space-y-3 text-xs">
+            <div class="p-3 bg-red-50 border border-red-100 rounded-lg"><strong class="text-red-800">Level 1: Reactive</strong><br><span class="text-slate-600">Manual, late, person-dependent, and issue-driven.</span></div>
+            <div class="p-3 bg-amber-50 border border-amber-100 rounded-lg"><strong class="text-amber-800">Level 2: Defined locally</strong><br><span class="text-slate-600">Some standard reports exist, but ownership and definitions vary by team.</span></div>
+            <div class="p-3 bg-blue-50 border border-blue-100 rounded-lg"><strong class="text-blue-800">Level 3: Standardised</strong><br><span class="text-slate-600">Shared definitions, recurring cadence, and common data models.</span></div>
+            <div class="p-3 bg-emerald-50 border border-emerald-100 rounded-lg"><strong class="text-emerald-800">Level 4: Governed and automated</strong><br><span class="text-slate-600">Automated controls, accountable owners, and auditable reporting.</span></div>
+            <div class="p-3 bg-navy text-white border border-navy rounded-lg"><strong class="text-gold">Level 5: Predictive and strategic</strong><br><span class="text-slate-200">Forecasts, scenarios, recommended actions, and business-outcome linkage.</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Fiscal Year Strategy Themes -->
+      <div class="bg-white rounded-xl border border-customBorder shadow-sm overflow-hidden">
+        <div class="p-4 border-b border-customBorder bg-slate-50"><h4 class="font-bold text-navy text-sm">Fiscal-Year Strategic Themes and Measures</h4></div>
+        <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-4 p-5 text-xs">
+          <div class="p-4 bg-[#F4F3EF] border border-customBorder rounded-xl"><div class="font-bold text-navy flex items-center gap-2"><i class="fa-solid fa-database text-gold"></i> Trusted Data Foundation</div><p class="text-slate-600 mt-2">Metric dictionary, data quality scorecards, ownership model, and source lineage.</p><div class="mt-3 text-[11px] text-slate-500"><strong>Measure:</strong> data quality score, certified metrics, exception closure rate.</div></div>
+          <div class="p-4 bg-[#F4F3EF] border border-customBorder rounded-xl"><div class="font-bold text-navy flex items-center gap-2"><i class="fa-solid fa-gears text-gold"></i> Automation & Controls</div><p class="text-slate-600 mt-2">Automated refreshes, validation checks, alerts, and pre-payroll controls.</p><div class="mt-3 text-[11px] text-slate-500"><strong>Measure:</strong> manual hours saved, refresh success, SLA adherence.</div></div>
+          <div class="p-4 bg-[#F4F3EF] border border-customBorder rounded-xl"><div class="font-bold text-navy flex items-center gap-2"><i class="fa-solid fa-chart-line text-gold"></i> Actionable Insights</div><p class="text-slate-600 mt-2">HRBP action queues, TA bottleneck views, skills gaps, workforce risk and scenario modelling.</p><div class="mt-3 text-[11px] text-slate-500"><strong>Measure:</strong> action closure, risk reduction, vacancy cycle improvement.</div></div>
+          <div class="p-4 bg-[#F4F3EF] border border-customBorder rounded-xl"><div class="font-bold text-navy flex items-center gap-2"><i class="fa-solid fa-users-gear text-gold"></i> Adoption & Culture</div><p class="text-slate-600 mt-2">Training, office hours, dashboard champions, and recurring People performance forums.</p><div class="mt-3 text-[11px] text-slate-500"><strong>Measure:</strong> active users, repeat-request reduction, user confidence score.</div></div>
+        </div>
+      </div>
+
+      <div class="bg-gold-light/50 border-l-4 border-gold p-5 rounded-r-xl text-xs text-slate-700 leading-relaxed">
+        <strong class="text-gold-dark">Suggested discussion line:</strong> "This hub is not just a dashboard. It is the visible layer of a People data operating model. My first 90 days would focus on stabilising definitions, systems, controls, and trust. The rest of the fiscal year would move the team from fragmented reporting to governed intelligence that helps the business plan, intervene, and measure outcomes."
+      </div>
+    </section>
+
+    <!-- TAB 11: METRICS AND DEFINITIONS -->
+    <section id="tab-definitions" class="tab-content p-6 md:p-8 space-y-6 hidden">
+      <div class="flex flex-wrap justify-between items-start gap-4">
+        <div>
+          <h3 class="text-xl font-bold text-navy">Metrics Matrix & Definitions Library</h3>
+          <p class="text-xs text-slate-500 max-w-3xl">Reference guide for People Team users. It explains what each tab is for, which questions it answers, how the main measures are calculated, and what dashboard terminology means.</p>
+        </div>
+        <div class="bg-gold-light/50 border border-gold/30 rounded-xl px-4 py-3 text-xs text-gold-dark max-w-sm">
+          <strong>Usage note:</strong> All figures in this prototype are simulated values. In production, formulas should be locked to agreed People data definitions and refreshed from approved source systems.
+        </div>
+      </div>
+
+      <!-- Coverage Matrix -->
+      <div class="bg-white rounded-xl border border-customBorder shadow-sm overflow-hidden">
+        <div class="p-4 border-b border-customBorder bg-slate-50 flex items-center gap-2">
+          <i class="fa-solid fa-layer-group text-gold"></i>
+          <h4 class="font-bold text-navy text-sm">1. People Hub Coverage Matrix</h4>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs">
+            <thead class="bg-[#F4F3EF] text-slate-500">
+              <tr>
+                <th class="text-left p-3">Tab / View</th>
+                <th class="text-left p-3">Primary audience</th>
+                <th class="text-left p-3">What it is for</th>
+                <th class="text-left p-3">Typical People Team questions answered</th>
+                <th class="text-left p-3">Refresh grain</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-customBorder">
+              <tr><td class="p-3 font-bold text-navy">Executive Dashboard</td><td class="p-3">People executives, HR leadership, COO forum</td><td class="p-3">High-level health of core People operations.</td><td class="p-3">Are cycle times improving? Are absenteeism and turnover within tolerance? Are onboarding targets being met?</td><td class="p-3">Monthly, with weekly operational refresh.</td></tr>
+              <tr><td class="p-3 font-bold text-navy">Continuous Improvement</td><td class="p-3">People Ops, Process owners, CI leads</td><td class="p-3">Tracks process improvement ideas, DMAIC stages, effort, benefit, and owner accountability.</td><td class="p-3">Which People processes are being fixed? What value has been delivered? Which projects are stuck?</td><td class="p-3">Weekly project update.</td></tr>
+              <tr><td class="p-3 font-bold text-navy">RACI & Process Map</td><td class="p-3">HRBPs, TA, Rewards, Shared Services</td><td class="p-3">Clarifies role ownership across cross-functional People processes.</td><td class="p-3">Who owns each step? Who must approve? Who must be consulted or informed?</td><td class="p-3">Updated when process or role ownership changes.</td></tr>
+              <tr><td class="p-3 font-bold text-navy">AI Anomaly & Risk Log</td><td class="p-3">People data owners, HRIS, Payroll, Governance</td><td class="p-3">Shows automated exceptions, data mismatches, control risks, and diagnostic scans.</td><td class="p-3">What data issues could break payroll, reporting, onboarding, or compliance? What needs urgent action?</td><td class="p-3">Daily or near real-time exception feed.</td></tr>
+              <tr><td class="p-3 font-bold text-navy">Workforce Pulse</td><td class="p-3">HRBPs, Workforce planning, Executives</td><td class="p-3">Monitors capacity, headcount, vacancies, critical roles, and operational pressure.</td><td class="p-3">Where are we understaffed? Which teams are carrying vacancy or overtime pressure? Where do we need successors?</td><td class="p-3">Weekly or monthly workforce snapshot.</td></tr>
+              <tr><td class="p-3 font-bold text-navy">Talent Acquisition</td><td class="p-3">TA team, HRBPs, Hiring managers</td><td class="p-3">Tracks recruitment funnel movement, bottlenecks, offer conversion, and time-to-hire.</td><td class="p-3">How many candidates applied? Where are candidates dropping? Which vacancies are aging? Are offers being accepted?</td><td class="p-3">Daily or weekly ATS refresh.</td></tr>
+              <tr><td class="p-3 font-bold text-navy">Employee Experience</td><td class="p-3">HRBPs, ER, Wellness, Leadership</td><td class="p-3">Surfaces engagement, wellbeing, ER risk, absenteeism, and manager action themes.</td><td class="p-3">Where is morale low? Which teams need workload intervention? Are ER cases aging? What are employees telling us?</td><td class="p-3">Survey cycle plus monthly ER and absence data.</td></tr>
+              <tr><td class="p-3 font-bold text-navy">Learning & Skills</td><td class="p-3">L&D, Compliance, HRBPs, Talent management</td><td class="p-3">Tracks mandatory learning, skills gaps, succession readiness, and development activity.</td><td class="p-3">Who is overdue on compliance training? Which critical skills are weak? Do we have leadership bench strength?</td><td class="p-3">Weekly LMS refresh, monthly talent review.</td></tr>
+              <tr><td class="p-3 font-bold text-navy">Payroll & Benefits</td><td class="p-3">Payroll, Rewards, Benefits, HRIS, Audit</td><td class="p-3">Monitors payroll readiness, master-data quality, benefits completion, and control exceptions.</td><td class="p-3">What could affect payslip accuracy? Which employees have incomplete benefits? What exceptions need closure before payroll?</td><td class="p-3">Pre-payroll daily control cycle.</td></tr>
+              <tr><td class="p-3 font-bold text-navy">Metrics & Definitions</td><td class="p-3">All People Hub users</td><td class="p-3">Single reference point for definitions, formulas, terminology, owners, and data interpretation.</td><td class="p-3">What does this metric mean? How is it calculated? What source is used? How should we interpret it?</td><td class="p-3">Maintained with metric governance changes.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- KPI Formulas -->
+      <div class="bg-white rounded-xl border border-customBorder shadow-sm overflow-hidden">
+        <div class="p-4 border-b border-customBorder bg-slate-50 flex items-center gap-2">
+          <i class="fa-solid fa-calculator text-gold"></i>
+          <h4 class="font-bold text-navy text-sm">2. Core People Metrics and Calculation Logic</h4>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs">
+            <thead class="bg-[#F4F3EF] text-slate-500"><tr><th class="text-left p-3">Metric</th><th class="text-left p-3">Definition</th><th class="text-left p-3">Calculation</th><th class="text-left p-3">Numerator</th><th class="text-left p-3">Denominator / Base</th><th class="text-left p-3">Interpretation</th></tr></thead>
+            <tbody class="divide-y divide-customBorder">
+              <tr><td class="p-3 font-bold text-navy">Active Headcount</td><td class="p-3">Employees actively employed on the snapshot date.</td><td class="p-3">Count of employee IDs where employment status = Active.</td><td class="p-3">Active permanent and fixed-term employees.</td><td class="p-3">Not applicable.</td><td class="p-3">Used as the base for workforce, turnover, learning, and benefits measures.</td></tr>
+              <tr><td class="p-3 font-bold text-navy">Vacancy Rate</td><td class="p-3">Percentage of approved positions that are open and not filled.</td><td class="p-3">Open approved positions / Approved establishment positions × 100.</td><td class="p-3">Approved positions with no active incumbent.</td><td class="p-3">Total approved structure positions.</td><td class="p-3">High rate may show capacity risk or recruitment pressure.</td></tr>
+              <tr><td class="p-3 font-bold text-navy">Time-To-Fill</td><td class="p-3">Average time from requisition approval to accepted offer.</td><td class="p-3">Average days between requisition approved date and offer accepted date.</td><td class="p-3">Total days across filled requisitions.</td><td class="p-3">Number of requisitions filled in the period.</td><td class="p-3">Shows total recruitment fulfilment speed.</td></tr>
+              <tr><td class="p-3 font-bold text-navy">Time-To-Hire</td><td class="p-3">Average time from candidate application to accepted offer.</td><td class="p-3">Average days between application date and offer accepted date.</td><td class="p-3">Total candidate journey days for hires.</td><td class="p-3">Number of hired candidates.</td><td class="p-3">Shows candidate experience and recruitment responsiveness.</td></tr>
+              <tr><td class="p-3 font-bold text-navy">Offer Acceptance Rate</td><td class="p-3">Share of formal offers accepted by candidates.</td><td class="p-3">Accepted offers / Total offers made × 100.</td><td class="p-3">Offers with accepted status.</td><td class="p-3">All formal offers issued.</td><td class="p-3">Low rate may point to package, timing, employer brand, or candidate fit issues.</td></tr>
+              <tr><td class="p-3 font-bold text-navy">Absenteeism Rate</td><td class="p-3">Lost time due to absence as a percentage of planned working time.</td><td class="p-3">Absence days / Planned working days × 100.</td><td class="p-3">Certified and uncertified absence days, depending on agreed scope.</td><td class="p-3">Scheduled employee workdays in the period.</td><td class="p-3">Rising values can indicate wellbeing, workload, manager, or attendance risk.</td></tr>
+              <tr><td class="p-3 font-bold text-navy">Voluntary Turnover</td><td class="p-3">Employees who resigned voluntarily as a percentage of average headcount.</td><td class="p-3">Voluntary exits / Average headcount × 100.</td><td class="p-3">Resignations and voluntary exits.</td><td class="p-3">Average headcount for the same period.</td><td class="p-3">High value may indicate retention or market competitiveness risk.</td></tr>
+              <tr><td class="p-3 font-bold text-navy">Critical Role Cover</td><td class="p-3">Critical roles with at least one named successor or contingency plan.</td><td class="p-3">Critical roles with cover / Total critical roles × 100.</td><td class="p-3">Critical roles with ready-now, ready-soon, or interim cover.</td><td class="p-3">All roles tagged critical.</td><td class="p-3">Low cover means continuity and succession risk.</td></tr>
+              <tr><td class="p-3 font-bold text-navy">Span of Control</td><td class="p-3">Average number of direct reports per people manager.</td><td class="p-3">Total direct reports / Number of managers.</td><td class="p-3">Employees reporting to managers.</td><td class="p-3">Managers with one or more direct reports.</td><td class="p-3">Extremely high or low span may indicate structure design concerns.</td></tr>
+              <tr><td class="p-3 font-bold text-navy">Mandatory Training Completion</td><td class="p-3">Share of employees who completed required courses by due date.</td><td class="p-3">Completed required assignments / Required assignments × 100.</td><td class="p-3">Completed and valid course records.</td><td class="p-3">All assigned mandatory course records.</td><td class="p-3">Compliance risk increases as completion falls or overdue counts rise.</td></tr>
+              <tr><td class="p-3 font-bold text-navy">Payroll Accuracy</td><td class="p-3">Payslips or employee pay records passing validation before final payroll.</td><td class="p-3">Clean payslips / Total payslips checked × 100.</td><td class="p-3">Payslips with no blocking exception.</td><td class="p-3">All payslips in the pay run validation population.</td><td class="p-3">A leading control before employee-impacting payment errors occur.</td></tr>
+              <tr><td class="p-3 font-bold text-navy">Benefits Enrolment</td><td class="p-3">Employees with complete benefit selections or confirmed waivers.</td><td class="p-3">Complete benefit records / Eligible employees × 100.</td><td class="p-3">Employees with complete selections, dependants, and waiver statuses where applicable.</td><td class="p-3">Benefit-eligible active employees.</td><td class="p-3">Gaps can affect employee experience and compliance.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Talent Acquisition Funnel Definitions -->
+      <div class="bg-white rounded-xl border border-customBorder shadow-sm overflow-hidden">
+        <div class="p-4 border-b border-customBorder bg-slate-50 flex items-center gap-2">
+          <i class="fa-solid fa-filter-circle-dollar text-gold"></i>
+          <h4 class="font-bold text-navy text-sm">3. Talent Acquisition Funnel Stage Definitions</h4>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs">
+            <thead class="bg-[#F4F3EF] text-slate-500"><tr><th class="text-left p-3">Funnel stage</th><th class="text-left p-3">Plain-language meaning</th><th class="text-left p-3">When a candidate enters this stage</th><th class="text-left p-3">When a candidate exits this stage</th><th class="text-left p-3">Typical exclusions / notes</th></tr></thead>
+            <tbody class="divide-y divide-customBorder">
+              <tr><td class="p-3 font-bold text-navy">Applied</td><td class="p-3">A candidate has submitted an application for a specific vacancy through an approved channel.</td><td class="p-3">Application record is created in the ATS, career site, recruiter upload, agency submission, or employee referral portal.</td><td class="p-3">Candidate is moved to screening, rejected, withdrawn, or merged as a duplicate.</td><td class="p-3">Do not count incomplete draft applications, duplicate profiles for the same vacancy, speculative CVs not linked to a requisition, or candidates added only for talent pooling unless the hub explicitly includes pipeline-only records.</td></tr>
+              <tr><td class="p-3 font-bold text-navy">Screened</td><td class="p-3">Candidate has passed an initial eligibility and suitability review.</td><td class="p-3">TA confirms minimum requirements, basic fit, location/work eligibility, and salary expectation alignment.</td><td class="p-3">Candidate is shortlisted, declined, parked for future role, or marked not contactable.</td><td class="p-3">Screening is not the same as interviewed. A phone screen may count only if the agreed process treats it as screening.</td></tr>
+              <tr><td class="p-3 font-bold text-navy">Shortlisted</td><td class="p-3">Candidate is approved to progress to formal assessment or hiring manager review.</td><td class="p-3">Recruiter or HRBP marks candidate as meeting the role criteria and sends the profile to the hiring manager or assessment step.</td><td class="p-3">Candidate is invited to interview, assessed, declined, or withdrawn.</td><td class="p-3">Shortlist count should be unique candidates per requisition, not number of CV sends.</td></tr>
+              <tr><td class="p-3 font-bold text-navy">Interviewed</td><td class="p-3">Candidate attended at least one formal interview or panel conversation.</td><td class="p-3">Interview status is marked completed, not merely scheduled.</td><td class="p-3">Candidate progresses to further interview, background checks, offer, rejection, or withdrawal.</td><td class="p-3">No-shows and cancelled interviews should be tracked separately, not counted as interviewed.</td></tr>
+              <tr><td class="p-3 font-bold text-navy">Assessed</td><td class="p-3">Candidate completed a required technical, psychometric, compliance, case, or skills assessment.</td><td class="p-3">Assessment completion result is received or captured.</td><td class="p-3">Candidate progresses to recommendation, interview, offer, rejection, or additional assessment.</td><td class="p-3">Separate completion from pass rate. A completed failed assessment still counts as assessed.</td></tr>
+              <tr><td class="p-3 font-bold text-navy">Background Check</td><td class="p-3">Candidate is undergoing required pre-employment verification.</td><td class="p-3">Checks are initiated with internal team or external vendor.</td><td class="p-3">Checks are cleared, flagged for review, failed, expired, or cancelled.</td><td class="p-3">Track type separately: criminal, qualification, credit, reference, work permit, professional registration, medical, or other role-specific check.</td></tr>
+              <tr><td class="p-3 font-bold text-navy">Offer Made</td><td class="p-3">A formal employment offer has been issued to the candidate.</td><td class="p-3">Offer letter or system offer is sent, verbally accepted pending documents, or approval is completed depending on agreed rule.</td><td class="p-3">Candidate accepts, declines, negotiates, expires, or offer is withdrawn.</td><td class="p-3">For clean reporting, define whether verbal offers count. The recommended control definition is written or system-issued offer only.</td></tr>
+              <tr><td class="p-3 font-bold text-navy">Offer Accepted</td><td class="p-3">Candidate has accepted the offer and is expected to join.</td><td class="p-3">Signed offer, digital acceptance, or recorded acceptance is received.</td><td class="p-3">Candidate moves to contracting, preboarding, hired, no-show, or declined after acceptance.</td><td class="p-3">Separate accepted offers from actual hires, because some candidates accept but fail checks or do not start.</td></tr>
+              <tr><td class="p-3 font-bold text-navy">Hired / Started</td><td class="p-3">Candidate has joined the organisation and has an active employee record.</td><td class="p-3">Start date is reached and employee status becomes active in HRIS or payroll-ready system.</td><td class="p-3">Candidate is no longer in the recruitment funnel and becomes part of active headcount.</td><td class="p-3">Use start date for headcount reporting, not offer date. New starter not payroll-ready is an onboarding exception, not necessarily a failed hire.</td></tr>
+              <tr><td class="p-3 font-bold text-navy">Withdrawn</td><td class="p-3">Candidate voluntarily leaves the process.</td><td class="p-3">Candidate requests removal, stops responding after agreed attempts, accepts another role, or declines to continue.</td><td class="p-3">Candidate can be reopened only if the process is formally restarted.</td><td class="p-3">Do not mix withdrawn with rejected. Withdrawn is candidate-led, rejected is organisation-led.</td></tr>
+              <tr><td class="p-3 font-bold text-navy">Rejected / Declined</td><td class="p-3">Organisation decides not to progress the candidate.</td><td class="p-3">Recruiter, HRBP, hiring manager, assessment outcome, or compliance check marks candidate unsuccessful.</td><td class="p-3">Candidate remains closed for that vacancy unless manually reconsidered.</td><td class="p-3">Capture reason codes such as minimum criteria, skills mismatch, compensation mismatch, failed check, better candidate, or role cancelled.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Definitions Grid -->
+      <div class="grid lg:grid-cols-2 gap-6">
+        <div class="bg-white rounded-xl border border-customBorder shadow-sm overflow-hidden">
+          <div class="p-4 border-b border-customBorder bg-slate-50"><h4 class="font-bold text-navy text-sm">4. Common People Terminology</h4></div>
+          <div class="p-5 grid md:grid-cols-2 gap-3 text-xs">
+            <div class="p-3 bg-[#F4F3EF] border border-customBorder rounded-lg"><strong>Approved establishment</strong><br><span class="text-slate-600">The signed-off organisational structure used as the denominator for vacancy and structure reporting.</span></div>
+            <div class="p-3 bg-[#F4F3EF] border border-customBorder rounded-lg"><strong>Cost centre</strong><br><span class="text-slate-600">Finance allocation used to charge employee cost to the correct department, branch, or function.</span></div>
+            <div class="p-3 bg-[#F4F3EF] border border-customBorder rounded-lg"><strong>Critical role</strong><br><span class="text-slate-600">A role where vacancy or loss of incumbent creates material operational, compliance, leadership, or client impact.</span></div>
+            <div class="p-3 bg-[#F4F3EF] border border-customBorder rounded-lg"><strong>Data grain</strong><br><span class="text-slate-600">The lowest level at which a metric is stored, for example employee-month, candidate-requisition, or payslip-run.</span></div>
+            <div class="p-3 bg-[#F4F3EF] border border-customBorder rounded-lg"><strong>Exception</strong><br><span class="text-slate-600">A record that fails a validation rule and needs review, correction, approval, or business sign-off.</span></div>
+            <div class="p-3 bg-[#F4F3EF] border border-customBorder rounded-lg"><strong>HRBP action queue</strong><br><span class="text-slate-600">A prioritised list of employee, team, manager, or process issues requiring HRBP follow-up.</span></div>
+            <div class="p-3 bg-[#F4F3EF] border border-customBorder rounded-lg"><strong>Preboarding</strong><br><span class="text-slate-600">Steps between accepted offer and first working day, including documents, checks, equipment, system access, and payroll setup.</span></div>
+            <div class="p-3 bg-[#F4F3EF] border border-customBorder rounded-lg"><strong>Ready-now successor</strong><br><span class="text-slate-600">A named employee assessed as able to step into a role immediately or within a very short transition window.</span></div>
+          </div>
+        </div>
+        <div class="bg-white rounded-xl border border-customBorder shadow-sm overflow-hidden">
+          <div class="p-4 border-b border-customBorder bg-slate-50"><h4 class="font-bold text-navy text-sm">5. Source Systems and Data Quality Rules</h4></div>
+          <div class="p-5 space-y-3 text-xs">
+            <div class="p-3 border-l-4 border-gold bg-gold-light/40 rounded-r-lg"><strong>HRIS / Core HR:</strong> employee master data, status, job, manager, department, start date, termination date, cost centre, employment type.</div>
+            <div class="p-3 border-l-4 border-navy bg-slate-50 rounded-r-lg"><strong>ATS:</strong> requisition, vacancy, candidate, application, funnel stage, source, offer, acceptance, hiring manager, recruiter.</div>
+            <div class="p-3 border-l-4 border-emerald-500 bg-emerald-50 rounded-r-lg"><strong>LMS:</strong> course assignment, completion status, expiry date, overdue flag, learning hours, skill category.</div>
+            <div class="p-3 border-l-4 border-amber-500 bg-amber-50 rounded-r-lg"><strong>Payroll / Benefits:</strong> pay run, payslip validation, banking details, salary components, benefit elections, deductions, allowances.</div>
+            <div class="p-3 border-l-4 border-red-500 bg-red-50 rounded-r-lg"><strong>Quality gates:</strong> duplicate employee IDs, missing manager, invalid cost centre, inactive employee with active payroll, starter not payroll-ready, leaver still paid, missing mandatory training, stale vacancy status.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Governance Rules -->
+      <div class="bg-navy text-white rounded-xl shadow-md p-6 space-y-4">
+        <div class="flex items-center gap-2.5 text-gold font-bold text-sm"><i class="fa-solid fa-scale-balanced"></i><span>6. Recommended Metric Governance Rules</span></div>
+        <div class="grid md:grid-cols-4 gap-4 text-xs">
+          <div class="bg-white/10 p-4 rounded-lg border border-white/10"><strong class="text-gold">One owner</strong><br><span class="text-slate-200">Every metric must have a business owner and a technical owner.</span></div>
+          <div class="bg-white/10 p-4 rounded-lg border border-white/10"><strong class="text-gold">One formula</strong><br><span class="text-slate-200">The same definition must be used in dashboards, packs, and operational reviews.</span></div>
+          <div class="bg-white/10 p-4 rounded-lg border border-white/10"><strong class="text-gold">Visible exclusions</strong><br><span class="text-slate-200">Contractors, interns, duplicates, cancelled roles, and inactive records must be handled consistently.</span></div>
+          <div class="bg-white/10 p-4 rounded-lg border border-white/10"><strong class="text-gold">Audit trail</strong><br><span class="text-slate-200">Changes to formulas, thresholds, and owner rules should be logged with effective dates.</span></div>
+        </div>
+      </div>
+    </section>
+
+
+  </main>
+
+  <!-- ADD PROJECT MODAL SIMULATION -->
+  <div id="project-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center hidden z-50">
+    <div class="bg-white rounded-2xl p-6 w-full max-w-md shadow-2xl space-y-4 mx-4">
+      <div class="flex justify-between items-start border-b border-slate-100 pb-3">
+        <h4 class="font-bold text-navy text-base">Log New Kaizen / CI Project</h4>
+        <button onclick="closeAddProjectModal()" class="text-slate-400 hover:text-slate-600 text-lg"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      
+      <!-- Modal form inputs -->
+      <div class="space-y-3.5 text-xs">
+        <div>
+          <label class="block font-bold text-slate-600 mb-1">Project Name:</label>
+          <input type="text" id="modal-p-name" placeholder="e.g., Automate Absenteeism Alert Flow" class="w-full bg-[#F4F3EF] border border-customBorder rounded-lg px-3 py-2 text-slate-800 focus:outline-none focus:ring-1 focus:ring-gold">
+        </div>
+        <div>
+          <label class="block font-bold text-slate-600 mb-1">Process Stage:</label>
+          <select id="modal-p-stage" class="w-full bg-[#F4F3EF] border border-customBorder rounded-lg px-3 py-2 text-slate-800 focus:outline-none focus:ring-1 focus:ring-gold">
+            <option value="Define / Scope">Define / Scope</option>
+            <option value="Measure / Analyze">Measure / Analyze</option>
+            <option value="Improve / Control">Improve / Control</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-slate-600 mb-1">Baseline TAT:</label>
+            <input type="text" id="modal-p-baseline" placeholder="e.g., 7 Days" class="w-full bg-[#F4F3EF] border border-customBorder rounded-lg px-3 py-2 text-slate-800 focus:outline-none focus:ring-1 focus:ring-gold">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-600 mb-1">Projected TAT:</label>
+            <input type="text" id="modal-p-projected" placeholder="e.g., 4 Hours" class="w-full bg-[#F4F3EF] border border-customBorder rounded-lg px-3 py-2 text-slate-800 focus:outline-none focus:ring-1 focus:ring-gold">
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-600 mb-1">Brief Description:</label>
+          <textarea id="modal-p-desc" rows="2" placeholder="Describe the operational gap and continuous improvement strategy..." class="w-full bg-[#F4F3EF] border border-customBorder rounded-lg px-3 py-2 text-slate-800 focus:outline-none focus:ring-1 focus:ring-gold"></textarea>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2.5 pt-2 text-xs">
+        <button onclick="closeAddProjectModal()" class="px-4 py-2 border border-customBorder text-slate-600 rounded-lg hover:bg-[#F4F3EF] transition-all">Cancel</button>
+        <button onclick="submitProjectToPipeline()" class="px-4 py-2 bg-gold hover:bg-gold-dark text-white font-bold rounded-lg transition-all">Add to Pipeline</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- INTERACTIVE BUSINESS JAVASCRIPT LOGIC -->
+  <script>
+    // Tab Switching Functionality
+    function switchTab(tabId) {
+      // Hide all contents
+      const contents = document.querySelectorAll('.tab-content');
+      contents.forEach(content => content.classList.add('hidden'));
+
+      // Show active content
+      document.getElementById('tab-' + tabId).classList.remove('hidden');
+
+      // Update button styling
+      const buttons = document.querySelectorAll('.tab-btn');
+      buttons.forEach(btn => {
+        btn.className = "tab-btn w-full flex items-center justify-between px-3.5 py-2.5 text-sm font-medium rounded-lg transition-all text-slate-300 hover:text-white hover:bg-white/5 border-l-4 border-transparent";
+      });
+
+      const activeBtn = document.getElementById('btn-' + tabId);
+      activeBtn.className = "tab-btn w-full flex items-center justify-between px-3.5 py-2.5 text-sm font-medium rounded-lg transition-all bg-white/10 text-white border-l-4 border-gold";
+
+      // Tailor diagnostic references to match specific panel interests
+      const panelSpan = document.getElementById('active-panel');
+      if (tabId === 'dashboard') {
+        panelSpan.innerText = 'Thale & Analytics Panel';
+      } else if (tabId === 'ci-pipeline') {
+        panelSpan.innerText = 'Ginny Thale (Operations/CI)';
+      } else if (tabId === 'raci') {
+        panelSpan.innerText = 'Sibiya & Mqoboli (HRBP/Benefits)';
+      } else if (tabId === 'ai-compliance') {
+        panelSpan.innerText = 'Thobani Mthimkhulu (Shared Services)';
+      } else if (tabId === 'workforce') {
+        panelSpan.innerText = 'People Exec / HRBP Capacity View';
+      } else if (tabId === 'talent') {
+        panelSpan.innerText = 'Talent Acquisition & HRBP Panel';
+      } else if (tabId === 'experience') {
+        panelSpan.innerText = 'Employee Relations & Wellbeing Panel';
+      } else if (tabId === 'learning') {
+        panelSpan.innerText = 'L&D / Compliance Readiness Panel';
+      } else if (tabId === 'payroll') {
+        panelSpan.innerText = 'Rewards, Payroll & Governance Panel';
+      } else if (tabId === 'strategy') {
+        panelSpan.innerText = 'People Data Strategy / Fiscal Roadmap';
+      } else if (tabId === 'definitions') {
+        panelSpan.innerText = 'All People Hub Users';
+      }
+    }
+
+    // Maturity table category filter
+    function filterMaturityRows() {
+      const selectedCategory = document.getElementById('maturity-filter').value;
+      const rows = document.querySelectorAll('#maturity-table tbody tr');
+      rows.forEach(row => {
+        if (selectedCategory === 'all' || row.dataset.category === selectedCategory) {
+          row.classList.remove('hidden');
+        } else {
+          row.classList.add('hidden');
+        }
+      });
+    }
+
+    // Interactive Dashboard Metrics Redraw based on selection filter
+    function updateDashboardMetrics() {
+      const bu = document.getElementById('bu-filter').value;
+      const ttf = document.getElementById('metric-ttf');
+      const absent = document.getElementById('metric-absent');
+      const onboard = document.getElementById('metric-onboard');
+      const turnover = document.getElementById('metric-turnover');
+
+      if (bu === 'mining') {
+        ttf.innerText = '39 Days';
+        absent.innerText = '3.1%';
+        onboard.innerText = '2.4 Days';
+        turnover.innerText = '3.9%';
+      } else if (bu === 'rml') {
+        ttf.innerText = '25 Days';
+        absent.innerText = '1.8%';
+        onboard.innerText = '1.2 Days';
+        turnover.innerText = '5.4%';
+      } else if (bu === 'corp') {
+        ttf.innerText = '29 Days';
+        absent.innerText = '2.1%';
+        onboard.innerText = '1.5 Days';
+        turnover.innerText = '4.2%';
+      } else {
+        ttf.innerText = '32 Days';
+        absent.innerText = '2.4%';
+        onboard.innerText = '1.8 Days';
+        turnover.innerText = '4.8%';
+      }
+    }
+
+    // Modal Control Functions
+    function openAddProjectModal() {
+      document.getElementById('project-modal').classList.remove('hidden');
+    }
+
+    function closeAddProjectModal() {
+      document.getElementById('project-modal').classList.add('hidden');
+    }
+
+    // Submit Project to Pipeline dynamic injector
+    function submitProjectToPipeline() {
+      const name = document.getElementById('modal-p-name').value;
+      const stage = document.getElementById('modal-p-stage').value;
+      const baseline = document.getElementById('modal-p-baseline').value;
+      const projected = document.getElementById('modal-p-projected').value;
+      const desc = document.getElementById('modal-p-desc').value;
+
+      if (!name || !baseline || !projected) {
+        // Prevent empty entries
+        return;
+      }
+
+      // Generate random K number
+      const projNum = "K-0" + Math.floor(Math.random() * 90 + 10);
+      
+      // Select appropriate theme background for stage indicator
+      let badgeTheme = "bg-amber-100 text-amber-800 border-amber-200";
+      if (stage === 'Measure / Analyze') {
+        badgeTheme = "bg-purple-100 text-purple-800 border-purple-200";
+      } else if (stage === 'Improve / Control') {
+        badgeTheme = "bg-emerald-100 text-emerald-800 border-emerald-200";
+      }
+
+      const cardHtml = `
+        <div class="bg-white rounded-xl border border-customBorder shadow-sm overflow-hidden flex flex-col justify-between">
+          <div>
+            <div class="p-4 border-b border-customBorder bg-slate-50 flex justify-between items-center">
+              <span class="text-[10px] font-bold uppercase tracking-wider ${badgeTheme} border px-2 py-0.5 rounded-full">Stage: ${stage}</span>
+              <span class="text-xs font-mono font-bold text-slate-400">Project #${projNum}</span>
+            </div>
+            <div class="p-5 space-y-3">
+              <h4 class="font-bold text-navy text-sm leading-snug">${name}</h4>
+              <p class="text-xs text-slate-600 leading-relaxed">${desc || 'No descriptive context provided.'}</p>
+              
+              <div class="grid grid-cols-2 gap-2 pt-2 text-xs">
+                <div class="bg-red-50 p-2 rounded border border-red-100">
+                  <span class="text-[10px] text-red-700 block uppercase font-bold">Baseline TAT</span>
+                  <span class="font-bold text-slate-800">${baseline}</span>
+                </div>
+                <div class="bg-emerald-50 p-2 rounded border border-emerald-100">
+                  <span class="text-[10px] text-emerald-700 block uppercase font-bold">Projected TAT</span>
+                  <span class="font-bold text-emerald-800">${projected}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="p-4 bg-slate-50 border-t border-customBorder flex items-center justify-between text-xs">
+            <span class="text-slate-500">Impact: <strong>Process Accuracy Focus</strong></span>
+            <span class="text-slate-400 italic">Progress: 5%</span>
+          </div>
+        </div>
+      `;
+
+      // Inject dynamically to dashboard pipeline list
+      const container = document.getElementById('projects-container');
+      container.insertAdjacentHTML('afterbegin', cardHtml);
+
+      // Close and clear input states
+      closeAddProjectModal();
+      document.getElementById('modal-p-name').value = '';
+      document.getElementById('modal-p-baseline').value = '';
+      document.getElementById('modal-p-projected').value = '';
+      document.getElementById('modal-p-desc').value = '';
+    }
+
+    // Process Integration stage selector
+    function selectRaciStage(stageId) {
+      // Toggle selector buttons
+      const buttons = document.querySelectorAll('.raci-tab-btn');
+      buttons.forEach(btn => {
+        btn.className = "raci-tab-btn py-2 text-xs font-bold rounded-lg text-slate-600 hover:bg-white/50 transition-all";
+      });
+
+      const activeBtn = document.getElementById('raci-btn-' + stageId);
+      activeBtn.className = "raci-tab-btn py-2 text-xs font-bold rounded-lg bg-navy text-white transition-all shadow-sm";
+
+      const title = document.getElementById('raci-stage-title');
+      const desc = document.getElementById('raci-stage-desc');
+      const grid = document.getElementById('raci-cards-grid');
+
+      if (stageId === 'requisition') {
+        title.innerText = "Active Stage: Requisition Process";
+        desc.innerText = "Capturing division vacancy requirements and establishing budget alignments.";
+        grid.innerHTML = `
+          <div class="bg-[#F4F3EF] p-4 rounded-lg border border-customBorder text-center space-y-1">
+            <span class="text-[10px] font-bold text-slate-400 block uppercase">Talent Acquisition</span>
+            <div class="text-sm font-bold text-navy">TA Specialist</div>
+            <span class="inline-block mt-2 font-mono font-extrabold text-sm text-emerald-600 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full">R</span>
+            <p class="text-[10px] text-slate-500 leading-tight pt-1">Responsible for executing recruitment setups.</p>
+          </div>
+          <div class="bg-[#F4F3EF] p-4 rounded-lg border border-customBorder text-center space-y-1">
+            <span class="text-[10px] font-bold text-slate-400 block uppercase">Integration Manager</span>
+            <div class="text-sm font-bold text-navy">Your Team (IM)</div>
+            <span class="inline-block mt-2 font-mono font-extrabold text-sm text-blue-600 bg-blue-50 border border-blue-200 px-3 py-1 rounded-full">A</span>
+            <p class="text-[10px] text-slate-500 leading-tight pt-1">Accountable for workflow standards.</p>
+          </div>
+          <div class="bg-[#F4F3EF] p-4 rounded-lg border border-customBorder text-center space-y-1">
+            <span class="text-[10px] font-bold text-slate-400 block uppercase">HR Business Partner</span>
+            <div class="text-sm font-bold text-navy">HRBP</div>
+            <span class="inline-block mt-2 font-mono font-extrabold text-sm text-purple-600 bg-purple-50 border border-purple-200 px-3 py-1 rounded-full">C</span>
+            <p class="text-[10px] text-slate-500 leading-tight pt-1">Consulted during early vacancy mapping.</p>
+          </div>
+          <div class="bg-[#F4F3EF] p-4 rounded-lg border border-customBorder text-center space-y-1">
+            <span class="text-[10px] font-bold text-slate-400 block uppercase">Rewards & Benefits Exec</span>
+            <div class="text-sm font-bold text-navy">Yoli Mqoboli</div>
+            <span class="inline-block mt-2 font-mono font-extrabold text-sm text-amber-600 bg-amber-50 border border-amber-200 px-3 py-1 rounded-full">I</span>
+            <p class="text-[10px] text-slate-500 leading-tight pt-1">Informed once vacancy is budget cleared.</p>
+          </div>
+        `;
+      } else if (stageId === 'vetting') {
+        title.innerText = "Active Stage: Vetting & Selection Process";
+        desc.innerText = "Initial candidate sourcing, technical interviews, and skills assessments.";
+        grid.innerHTML = `
+          <div class="bg-[#F4F3EF] p-4 rounded-lg border border-customBorder text-center space-y-1">
+            <span class="text-[10px] font-bold text-slate-400 block uppercase">Talent Acquisition</span>
+            <div class="text-sm font-bold text-navy">TA Specialist</div>
+            <span class="inline-block mt-2 font-mono font-extrabold text-sm text-blue-600 bg-blue-50 border border-blue-200 px-3 py-1 rounded-full">A</span>
+            <p class="text-[10px] text-slate-500 leading-tight pt-1">Accountable for candidate logistics.</p>
+          </div>
+          <div class="bg-[#F4F3EF] p-4 rounded-lg border border-customBorder text-center space-y-1">
+            <span class="text-[10px] font-bold text-slate-400 block uppercase">Integration Manager</span>
+            <div class="text-sm font-bold text-navy">Your Team (IM)</div>
+            <span class="inline-block mt-2 font-mono font-extrabold text-sm text-amber-600 bg-amber-50 border border-amber-200 px-3 py-1 rounded-full">I</span>
+            <p class="text-[10px] text-slate-500 leading-tight pt-1">Informed on cycle pipeline timelines.</p>
+          </div>
+          <div class="bg-[#F4F3EF] p-4 rounded-lg border border-customBorder text-center space-y-1">
+            <span class="text-[10px] font-bold text-slate-400 block uppercase">HR Business Partner</span>
+            <div class="text-sm font-bold text-navy">HRBP / Sibiya</div>
+            <span class="inline-block mt-2 font-mono font-extrabold text-sm text-emerald-600 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full">R</span>
+            <p class="text-[10px] text-slate-500 leading-tight pt-1">Responsible for interview coordination.</p>
+          </div>
+          <div class="bg-[#F4F3EF] p-4 rounded-lg border border-customBorder text-center space-y-1">
+            <span class="text-[10px] font-bold text-slate-400 block uppercase">Rewards & Benefits Exec</span>
+            <div class="text-sm font-bold text-navy">Rewards Team</div>
+            <span class="inline-block mt-2 font-mono font-extrabold text-sm text-purple-600 bg-purple-50 border border-purple-200 px-3 py-1 rounded-full">C</span>
+            <p class="text-[10px] text-slate-500 leading-tight pt-1">Consulted for grading validation queries.</p>
+          </div>
+        `;
+      } else if (stageId === 'contracting') {
+        title.innerText = "Active Stage: Offer & Contracting Process";
+        desc.innerText = "Standardizing employee agreements, medical compliance, and reward package confirmations.";
+        grid.innerHTML = `
+          <div class="bg-[#F4F3EF] p-4 rounded-lg border border-customBorder text-center space-y-1">
+            <span class="text-[10px] font-bold text-slate-400 block uppercase">Talent Acquisition</span>
+            <div class="text-sm font-bold text-navy">TA Specialist</div>
+            <span class="inline-block mt-2 font-mono font-extrabold text-sm text-emerald-600 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full">R</span>
+            <p class="text-[10px] text-slate-500 leading-tight pt-1">Responsible for issuing contract documents.</p>
+          </div>
+          <div class="bg-[#F4F3EF] p-4 rounded-lg border border-customBorder text-center space-y-1">
+            <span class="text-[10px] font-bold text-slate-400 block uppercase">Integration Manager</span>
+            <div class="text-sm font-bold text-navy">Your Team (IM)</div>
+            <span class="inline-block mt-2 font-mono font-extrabold text-sm text-purple-600 bg-purple-50 border border-purple-200 px-3 py-1 rounded-full">C</span>
+            <p class="text-[10px] text-slate-500 leading-tight pt-1">Consulted on integration schema updates.</p>
+          </div>
+          <div class="bg-[#F4F3EF] p-4 rounded-lg border border-customBorder text-center space-y-1">
+            <span class="text-[10px] font-bold text-slate-400 block uppercase">HR Business Partner</span>
+            <div class="text-sm font-bold text-navy">HRBP / Sibiya</div>
+            <span class="inline-block mt-2 font-mono font-extrabold text-sm text-blue-600 bg-blue-50 border border-blue-200 px-3 py-1 rounded-full">A</span>
+            <p class="text-[10px] text-slate-500 leading-tight pt-1">Accountable for candidate signing status.</p>
+          </div>
+          <div class="bg-[#F4F3EF] p-4 rounded-lg border border-customBorder text-center space-y-1">
+            <span class="text-[10px] font-bold text-slate-400 block uppercase">Rewards & Benefits Exec</span>
+            <div class="text-sm font-bold text-navy">Yoli Mqoboli</div>
+            <span class="inline-block mt-2 font-mono font-extrabold text-sm text-emerald-600 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full">R</span>
+            <p class="text-[10px] text-slate-500 leading-tight pt-1">Responsible for grade structures and benefit plans.</p>
+          </div>
+        `;
+      } else if (stageId === 'onboarding') {
+        title.innerText = "Active Stage: Technical Onboarding Integration";
+        desc.innerText = "Connecting candidate signing events directly to downstream network credentials and active payroll setups.";
+        grid.innerHTML = `
+          <div class="bg-[#F4F3EF] p-4 rounded-lg border border-customBorder text-center space-y-1">
+            <span class="text-[10px] font-bold text-slate-400 block uppercase">Talent Acquisition</span>
+            <div class="text-sm font-bold text-navy">TA Specialist</div>
+            <span class="inline-block mt-2 font-mono font-extrabold text-sm text-purple-600 bg-purple-50 border border-purple-200 px-3 py-1 rounded-full">C</span>
+            <p class="text-[10px] text-slate-500 leading-tight pt-1">Consulted on handoff details.</p>
+          </div>
+          <div class="bg-[#F4F3EF] p-4 rounded-lg border border-customBorder text-center space-y-1">
+            <span class="text-[10px] font-bold text-slate-400 block uppercase">Integration Manager</span>
+            <div class="text-sm font-bold text-navy">Your Team (IM)</div>
+            <span class="inline-block mt-2 font-mono font-extrabold text-sm text-blue-600 bg-blue-50 border border-blue-200 px-3 py-1 rounded-full">A</span>
+            <p class="text-[10px] text-slate-500 leading-tight pt-1">Accountable for pipeline setups.</p>
+          </div>
+          <div class="bg-[#F4F3EF] p-4 rounded-lg border border-customBorder text-center space-y-1">
+            <span class="text-[10px] font-bold text-slate-400 block uppercase">HR Business Partner</span>
+            <div class="text-sm font-bold text-navy">HRBP / Sibiya</div>
+            <span class="inline-block mt-2 font-mono font-extrabold text-sm text-emerald-600 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full">R</span>
+            <p class="text-[10px] text-slate-500 leading-tight pt-1">Responsible for workspace setups.</p>
+          </div>
+          <div class="bg-[#F4F3EF] p-4 rounded-lg border border-customBorder text-center space-y-1">
+            <span class="text-[10px] font-bold text-slate-400 block uppercase">Shared Services Tech</span>
+            <div class="text-sm font-bold text-navy">Thobani / Operations</div>
+            <span class="inline-block mt-2 font-mono font-extrabold text-sm text-emerald-600 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full">R</span>
+            <p class="text-[10px] text-slate-500 leading-tight pt-1">Responsible for access permissions setup.</p>
+          </div>
+        `;
+      }
+    }
+
+
+
+    // People lens simulated metric switcher for Workforce Pulse
+    function updatePeopleLens() {
+      const lens = document.getElementById('people-lens').value;
+      const data = {
+        group: ['1,284', '6.8%', '82%', '1:7.4', '11'],
+        ops: ['512', '8.2%', '76%', '1:8.9', '7'],
+        claims: ['356', '5.9%', '79%', '1:6.8', '3'],
+        shared: ['228', '3.7%', '91%', '1:5.4', '1']
+      };
+      const selected = data[lens] || data.group;
+      document.getElementById('pulse-headcount').innerText = selected[0];
+      document.getElementById('pulse-vacancy').innerText = selected[1];
+      document.getElementById('pulse-cover').innerText = selected[2];
+      document.getElementById('pulse-span').innerText = selected[3];
+      document.getElementById('pulse-overtime').innerText = selected[4];
+    }
+
+    // AI Simulated Scanning Output Engine
+    function runSampleAIScan() {
+      const consoleLog = document.getElementById('ai-scan-console');
+      consoleLog.innerHTML = `<div class="text-amber-400">&gt; [DIAGNOSTIC] Manual anomaly check triggered by user...</div>`;
+
+      const diagnostics = [
+        "&gt; [1/4] Scanning Sage HR Active Headcount Directory schemas...",
+        "&gt; [2/4] Pulling SAP Payroll active salary record tables...",
+        "&gt; [WARNING] Field 'cost_centre_id' mismatch detected for Recipient Employee ID: RMA-7023. Sage: [Mining] vs SAP: [Corporate Benefits].",
+        "&gt; [SUCCESS] POPIA diagnostic check: Personnel Record storage protocols compliant.",
+        "&gt; [3/4] Auto-correcting mismatched fields via integrated CRM API pathways...",
+        "&gt; [4/4] Reconciliation completed successfully.",
+        "&gt; Diagnostic scan concluded. Zero active pipeline blocks found."
+      ];
+
+      let delay = 350;
+      diagnostics.forEach((logText, i) => {
+        setTimeout(() => {
+          let logClass = "text-slate-300";
+          if (logText.includes("WARNING")) {
+            logClass = "text-amber-400 font-bold";
+          } else if (logText.includes("SUCCESS") || logText.includes("concluded")) {
+            logClass = "text-emerald-400";
+          }
+          consoleLog.insertAdjacentHTML('beforeend', `<div class="${logClass}">${logText}</div>`);
+          consoleLog.scrollTop = consoleLog.scrollHeight;
+        }, delay);
+        delay += 600;
+      });
+    }
+
+    function clearScanLogs() {
+      const consoleLog = document.getElementById('ai-scan-console');
+      consoleLog.innerHTML = `<div class="text-slate-500">&gt; Logs cleared. Awaiting scan diagnostic trigger...</div>`;
+    }
+  </script>
+
+</body>
+</html>
